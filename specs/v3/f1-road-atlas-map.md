@@ -1,6 +1,6 @@
 # f1: field notebook map
 
-status: **built 2026-12-26, waiting for the owner's check on a phone** · size: l · stage 1 · depends on: m0
+status: **built and checked on the owner's iphone 17 (2026-12-26)** · size: l · stage 1 · depends on: m0
 
 ## why
 
@@ -69,6 +69,10 @@ next guess. the start and target carry distinct postmark marks, so they differ b
 - your route is only what connects: a guess that wasn't needed is left out, so "your route: 4 states" can go
   with "5 guesses".
 - alaska, hawaii and dc are no longer drawn in practice. they were never playable.
+
+- the pencil moves at a natural speed: long routes take longer than short ones (`planReveal` in
+  `map/routes.ts`, 1.4 to 2.5s in all). measured at 60 frames a second with the processor slowed 6x.
+- phones: the keyboard is put away and the map scrolls into view before the drawing starts.
 
 ## engine and code
 
