@@ -33,7 +33,7 @@ test('an optimal win shows the result and writes the v1 localStorage contract', 
 	for (const state of OPTIMAL_GUESSES) await guess(page, state);
 
 	await expect(openDialog(page).getByText('Challenge #657')).toBeVisible();
-	await expect(openDialog(page).getByText('Congratulations!')).toBeVisible();
+	await expect(openDialog(page).getByText('greetings from')).toBeVisible();
 
 	// exact v1 shapes (see CLAUDE.md localStorage contract). v2 only adds optional fields:
 	// resultSeen marks that the result modal was shown (v1 ignores it)
@@ -55,9 +55,9 @@ test('a loss shows the shortest route and records the result', async ({ page }) 
 		await guess(page, state);
 	}
 
-	await expect(openDialog(page).getByText('Better luck next time!')).toBeVisible();
+	await expect(openDialog(page).getByText('wish you were here')).toBeVisible();
 	await expect(
-		openDialog(page).getByText('Utah ➡️ Wyoming ➡️ Nebraska ➡️ Missouri ➡️ Tennessee')
+		openDialog(page).getByText('Utah → Wyoming → Nebraska → Missouri → Tennessee')
 	).toBeVisible();
 	expect(await readStorage(page, 'journyStats')).toEqual({
 		[TEST_DATE_KEY]: { won: false, guessCount: 6, shortestPathLength: 3, isDaily: true }
