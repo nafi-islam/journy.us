@@ -7,7 +7,7 @@
 	import { findAllShortestPaths } from '#lib/engine/search.ts';
 	import { getGuessScore } from '#lib/engine/rules.ts';
 	import { getChallengeNumber } from '#lib/engine/dates.ts';
-	import { getDailyGraph, getTodayKey } from '#lib/engine/daily.ts';
+	import { getTodayKey } from '#lib/engine/daily.ts';
 	import { computeStats } from '#lib/engine/stats.ts';
 	import { loadDailyProgress, loadStats } from '#lib/engine/storage.ts';
 
@@ -44,14 +44,13 @@
 
 		// share the saved daily guesses, not the board on screen (v1 bug 10)
 		const guessesToShare = loadDailyProgress(today)?.guessedStates ?? [];
-		const dailyGraph = getDailyGraph(today);
 		const start = game.daily?.start ?? '';
 		const target = game.daily?.target ?? '';
-		const allPaths = findAllShortestPaths(start, target, dailyGraph);
+		const allPaths = findAllShortestPaths(start, target);
 
 		const icons = guessesToShare
 			.map((guess) => {
-				const score = getGuessScore(guess, allPaths, dailyGraph);
+				const score = getGuessScore(guess, allPaths);
 				if (score === 'green') return '🟩';
 				if (score === 'orange') return '🟧';
 				return '🟥';

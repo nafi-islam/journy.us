@@ -2,7 +2,6 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { statesGraph } from './statesGraph';
-import { legacyStatesGraph } from './legacy';
 import { countStatesBetween, findAllShortestPaths, findShortestPath } from './search';
 
 // Function to check that every step of a path crosses a real border
@@ -61,15 +60,21 @@ describe('findShortestPath', () => {
 		}
 	});
 
-	it('uses the graph it is given (four corners only exist in the legacy graph)', () => {
+	it('uses the graph it is given (e.g. a map with a state removed)', () => {
+		const withoutUtah = Object.fromEntries(
+			Object.entries(statesGraph)
+				.filter(([state]) => state !== 'Utah')
+				.map(([state, neighbors]) => [state, neighbors.filter((n) => n !== 'Utah')])
+		);
 		expect(findShortestPath('Arizona', 'Kansas')).toEqual([
 			'Arizona',
 			'Utah',
 			'Colorado',
 			'Kansas'
 		]);
-		expect(findShortestPath('Arizona', 'Kansas', legacyStatesGraph)).toEqual([
+		expect(findShortestPath('Arizona', 'Kansas', withoutUtah)).toEqual([
 			'Arizona',
+			'New Mexico',
 			'Colorado',
 			'Kansas'
 		]);

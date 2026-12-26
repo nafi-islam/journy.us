@@ -4,6 +4,8 @@
 import { expect, test } from '@playwright/test';
 import pkg from '../../package.json' with { type: 'json' };
 import {
+	captureClipboard,
+	readCopied,
 	OPTIMAL_GUESSES,
 	TEST_DATE_KEY,
 	closeModal,
@@ -30,7 +32,7 @@ test('an optimal win shows the result and writes the v1 localStorage contract', 
 	await openDaily(page);
 	for (const state of OPTIMAL_GUESSES) await guess(page, state);
 
-	await expect(openDialog(page).getByText('Challenge #553')).toBeVisible();
+	await expect(openDialog(page).getByText('Challenge #657')).toBeVisible();
 	await expect(openDialog(page).getByText('Congratulations!')).toBeVisible();
 
 	// exact v1 shapes (see CLAUDE.md localStorage contract). v2 only adds optional fields:
@@ -92,14 +94,15 @@ test('an invalid state shows a toast and does not count', async ({ page }) => {
 });
 
 test('share copies the v1 text format', async ({ page }) => {
+	await captureClipboard(page);
 	await openDaily(page);
 	for (const state of OPTIMAL_GUESSES) await guess(page, state);
 
 	await page.getByRole('button', { name: 'Share' }).click();
 	await expect(page.getByRole('button', { name: 'Copied!' })).toBeVisible();
 
-	const clipboard = await page.evaluate(() => navigator.clipboard.readText());
-	expect(clipboard).toBe('journy #553 3/6\n🟩🟩🟩\nhttps://www.journy.us/');
+	const clipboard = await readCopied(page);
+	expect(clipboard).toBe('journy #657 3/6\n🟩🟩🟩\nhttps://www.journy.us/');
 });
 
 test('a brand new player sees 0% instead of NaN', async ({ page }) => {
@@ -112,7 +115,7 @@ test('a brand new player sees 0% instead of NaN', async ({ page }) => {
 test('a finished daily still shows the practice button after a reload', async ({ page }) => {
 	await openDaily(page);
 	for (const state of OPTIMAL_GUESSES) await guess(page, state);
-	await expect(openDialog(page).getByText('Challenge #553')).toBeVisible();
+	await expect(openDialog(page).getByText('Challenge #657')).toBeVisible();
 
 	await page.reload();
 	await expect(guessChips(page)).toHaveCount(3);
@@ -122,7 +125,7 @@ test('a finished daily still shows the practice button after a reload', async ({
 test('the result modal is not replayed after a reload', async ({ page }) => {
 	await openDaily(page);
 	for (const state of OPTIMAL_GUESSES) await guess(page, state);
-	await expect(openDialog(page).getByText('Challenge #553')).toBeVisible();
+	await expect(openDialog(page).getByText('Challenge #657')).toBeVisible();
 	expect((await readStorage(page, 'journyDailyStats'))[TEST_DATE_KEY].resultSeen).toBe(true);
 
 	await page.reload();

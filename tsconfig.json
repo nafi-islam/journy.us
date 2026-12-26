@@ -5,5 +5,5 @@
 		"types": ["$app/types", "node"]
 	},
 	"include": ["src", "scripts", "tests", "vite.config.ts", "playwright.config.ts"],
-	"exclude": ["node_modules", "generateValidChallenges"]
+	"exclude": ["node_modules"]
 }

@@ -4,6 +4,8 @@
 
 import { expect, test } from '@playwright/test';
 import {
+	captureClipboard,
+	readCopied,
 	OPTIMAL_GUESSES,
 	TEST_DATE_KEY,
 	closeModal,
@@ -23,7 +25,7 @@ import {
 test('bug 1: guesses are rejected after the daily is finished', async ({ page }) => {
 	await openDaily(page);
 	for (const state of OPTIMAL_GUESSES) await guess(page, state);
-	await expect(openDialog(page).getByText('Challenge #553')).toBeVisible();
+	await expect(openDialog(page).getByText('Challenge #657')).toBeVisible();
 	await closeModal(page);
 
 	await guess(page, 'Colorado');
@@ -60,7 +62,7 @@ test('bug 9: the guess button survives a mid-game reload', async ({ page }) => {
 
 // bug 3 (fixed in m1): the streak only reset on a loss, skipped days were ignored
 test('bug 3: skipping a day breaks the current streak', async ({ page }) => {
-	// wins on 10-07, 10-08, 10-10 and 10-11 (10-09 skipped). expected current streak: 2
+	// wins on 01-19, 01-20, 01-22 and 01-23 (01-21 skipped). expected current streak: 2
 	await page.addInitScript(() => {
 		const win = (guessCount: number) => ({
 			won: true,
@@ -71,10 +73,10 @@ test('bug 3: skipping a day breaks the current streak', async ({ page }) => {
 		localStorage.setItem(
 			'journyStats',
 			JSON.stringify({
-				'2026-10-07': win(3),
-				'2026-10-08': win(4),
-				'2026-10-10': win(3),
-				'2026-10-11': win(3)
+				'2027-01-19': win(3),
+				'2027-01-20': win(4),
+				'2027-01-22': win(3),
+				'2027-01-23': win(3)
 			})
 		);
 	});
@@ -89,9 +91,10 @@ test('bug 3: skipping a day breaks the current streak', async ({ page }) => {
 // bug 10 (fixed in m1): the stats modal shared the *current* guesses, so after moving on to
 // practice it shared the practice squares instead of the daily result
 test('bug 10: sharing after practice still shares the daily result', async ({ page }) => {
+	await captureClipboard(page);
 	await openDaily(page);
 	for (const state of OPTIMAL_GUESSES) await guess(page, state);
-	await expect(openDialog(page).getByText('Challenge #553')).toBeVisible();
+	await expect(openDialog(page).getByText('Challenge #657')).toBeVisible();
 	await closeModal(page);
 	await mainButton(page).click();
 	await expect(page.getByText('your journy now is...')).toBeVisible();
@@ -99,8 +102,8 @@ test('bug 10: sharing after practice still shares the daily result', async ({ pa
 
 	await openHeaderModal(page, 'stats');
 	await page.getByRole('button', { name: 'Share' }).click();
-	const clipboard = await page.evaluate(() => navigator.clipboard.readText());
-	expect(clipboard).toBe('journy #553 3/6\n🟩🟩🟩\nhttps://www.journy.us/');
+	const clipboard = await readCopied(page);
+	expect(clipboard).toBe('journy #657 3/6\n🟩🟩🟩\nhttps://www.journy.us/');
 });
 
 // bug 11 (found and fixed in m3 feedback): the result dialog opens ~500ms after the last guess and
@@ -120,5 +123,5 @@ test('bug 11: starting practice right after the daily never shows a practice res
 
 	// the daily result was never shown, so it shows once after a reload
 	await page.reload();
-	await expect(openDialog(page).getByText('Challenge #553')).toBeVisible();
+	await expect(openDialog(page).getByText('Challenge #657')).toBeVisible();
 });
