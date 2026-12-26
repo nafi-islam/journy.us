@@ -1,6 +1,6 @@
 # journy v3 prd
 
-status: **approved 2026-12-26** · branch: `feature/journy-v3`
+status: **approved 2026-12-26** · branches: `release/journy-v3` and one per spec (see [README](README.md))
 
 this is the product plan for v3: what we build, why, and in what order. each feature has its own
 spec with testable requirements:
@@ -100,7 +100,7 @@ can't measure hint or twist use. we judge those by feedback instead.
 
 ## 8. release plan
 
-**four stages, all on `feature/journy-v3`. nothing goes to `main` until every stage is done**, then v3
+**four stages, collected on `release/journy-v3`. nothing goes to `main` until every stage is done**, then v3
 ships once as **v3.0.0**. each stage ends playable, tested in three browsers and checked on a vercel
 preview, so any stage is a safe place to return to.
 
@@ -144,11 +144,11 @@ changed:
 
 ## 11. decisions
 
-| #   | question                   | answer (owner, 2026-12-26)                    |
-| --- | -------------------------- | --------------------------------------------- |
-| q1  | stages or all at once?     | four stages, contained on the feature branch  |
-| q2  | compass or "lift the fog"? | lift the fog                                  |
-| q3  | share marker               | option a: one 💡 per hint                     |
-| q4  | vercel plan and visitors   | hobby; 22 visitors a month, goal at least 100 |
-| q5  | webkit + firefox download  | approved, done                                |
-| q6  | which map direction?       | **open**: after the m1 mockups                |
+| #   | question                   | answer (owner, 2026-12-26)                      |
+| --- | -------------------------- | ----------------------------------------------- |
+| q1  | stages or all at once?     | four stages, kept off `main` until all are done |
+| q2  | compass or "lift the fog"? | lift the fog                                    |
+| q3  | share marker               | option a: one 💡 per hint                       |
+| q4  | vercel plan and visitors   | hobby; 22 visitors a month, goal at least 100   |
+| q5  | webkit + firefox download  | approved, done                                  |
+| q6  | which map direction?       | **open**: after the m1 mockups                  |
