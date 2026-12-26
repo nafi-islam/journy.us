@@ -29,7 +29,10 @@ async function findOverflow(root: Locator): Promise<string[]> {
 		const problems: string[] = [];
 		for (const el of [element, ...element.querySelectorAll('*')] as HTMLElement[]) {
 			if (el instanceof SVGElement || el.offsetParent === null) continue; // svg / hidden
-			const { overflowX } = getComputedStyle(el);
+			const { display, overflowX } = getComputedStyle(el);
+			// inline text has no box of its own (firefox reports its width as 0). if it's too
+			// wide, the block around it is reported instead
+			if (display === 'inline') continue;
 			if (overflowX === 'auto' || overflowX === 'scroll') continue;
 			if (el.scrollWidth > el.clientWidth + 1) {
 				const text = (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
