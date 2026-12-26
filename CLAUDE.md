@@ -307,7 +307,8 @@ these follow the history of the repo. please keep them.
   add a line to `patchNotes` in `HelpModal.svelte`, and tag the merge commit (`git tag v2.1.0`).
   history: v1.0.0 (2025-03-03), v1.1.0 daily challenge (2025-04-07), v2.0.0 refactor
   (2026-10-16), v2.0.1 iphone status bar + settings fixes (2026-10-16),
-  v2.0.2 storage + share fixes and search basics (2026-12-26).
+  v2.0.2 storage + share fixes and search basics (2026-12-26),
+  v2.0.3 dependency security updates (2026-12-26).
 
 ### code
 
