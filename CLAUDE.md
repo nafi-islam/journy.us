@@ -130,8 +130,9 @@ src/
       Modals.svelte         all modals, loaded lazily after the first paint
       DailyChallengeModal.svelte  stats, today's result, share
       PracticeModal.svelte  your route vs shortest route
+      About.svelte          how to play + questions below the game (the text search engines read)
       HelpModal / SettingsModal / Footer
-static/                 icons
+static/                 icons, link-preview.png (shared links), robots.txt, sitemap.xml
 specs/                  what we're building next (v3) and how v2 was built
 scripts/
   puzzles.ts            prints upcoming daily puzzles (npm run puzzles)
@@ -305,7 +306,8 @@ these follow the history of the repo. please keep them.
   `npm install --package-lock-only`, it once wrote an inconsistent lock that broke `npm ci`),
   add a line to `patchNotes` in `HelpModal.svelte`, and tag the merge commit (`git tag v2.1.0`).
   history: v1.0.0 (2025-03-03), v1.1.0 daily challenge (2025-04-07), v2.0.0 refactor
-  (2026-10-16), v2.0.1 iphone status bar + settings fixes (2026-10-16).
+  (2026-10-16), v2.0.1 iphone status bar + settings fixes (2026-10-16),
+  v2.0.2 storage + share fixes and search basics (2026-12-26).
 
 ### code
 

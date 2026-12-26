@@ -22,7 +22,7 @@ confetti). **keep v1's code and logic wherever possible.**
   (local): performance 94, accessibility 100, seo 100 (live v1: 84 / 89 / 90).
 - **m4 — release**: preview deploy, real-device testing, v1 save import check, switch date.
 
-> since then: the v1 puzzle file, its generator and `engine/legacy.ts` were deleted in v3's m0.
+> since then: the v1 puzzle file, its generator and `engine/legacy.ts` were deleted in v2.0.2.
 
 ## bugs (v1 bugs fixed in m1, plus ones found during v2)
 

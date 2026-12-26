@@ -13,12 +13,12 @@ but don't block it.
 
 **status**
 
-| spec                                          | status |
-| --------------------------------------------- | ------ |
-| [prd](prd.md)                                 | draft  |
-| [f1 road-atlas map](f1-road-atlas-map.md)     | draft  |
-| [f2 postcard result](f2-postcard-result.md)   | draft  |
-| [f3 hints](f3-hints.md)                       | draft  |
-| [f4 practice regions](f4-practice-regions.md) | draft  |
-| [seo](seo.md)                                 | draft  |
-| [f5 twist daily](f5-twist-daily.md)           | draft  |
+| spec                                          | status               |
+| --------------------------------------------- | -------------------- |
+| [prd](prd.md)                                 | draft                |
+| [f1 road-atlas map](f1-road-atlas-map.md)     | draft                |
+| [f2 postcard result](f2-postcard-result.md)   | draft                |
+| [f3 hints](f3-hints.md)                       | draft                |
+| [f4 practice regions](f4-practice-regions.md) | draft                |
+| [seo](seo.md)                                 | p0 shipped in v2.0.2 |
+| [f5 twist daily](f5-twist-daily.md)           | draft                |

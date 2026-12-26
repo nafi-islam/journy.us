@@ -1,6 +1,7 @@
 # seo: being found
 
-status: draft, waiting for owner review · size: s · stage 1
+status: p0 shipped in v2.0.2 (2026-12-26). left for v3: the link preview in the new map style (r4) and
+the p1 pages · size: s · stage 1
 
 ## why
 
