@@ -31,6 +31,13 @@
 		if (game.dialog) loadModals();
 	});
 
+	// what search results and shared links show
+	const title = 'journy: the daily US states geography game';
+	const description =
+		'Connect two US states on the map in as few guesses as possible. A free daily geography puzzle, plus unlimited practice.';
+	const previewImage = 'https://www.journy.us/link-preview.png';
+	const previewAlt = 'a map of the united states with a route from texas to alabama';
+
 	const headerButtons: { dialog: DialogName; label: string; icon: typeof IconChartBar }[] = [
 		{ dialog: 'stats', label: 'statistics', icon: IconChartBar },
 		{ dialog: 'settings', label: 'settings', icon: IconSettings },
@@ -39,30 +46,25 @@
 </script>
 
 <svelte:head>
-	<title>journy.us</title>
-	<meta
-		name="description"
-		content="a daily us geography game: connect two states in as few guesses as possible"
-	/>
+	<title>{title}</title>
+	<link rel="canonical" href="https://www.journy.us/" />
+	<meta name="description" content={description} />
 
 	<!-- Open Graph Meta Tags (for Facebook, LinkedIn) -->
-	<meta property="og:title" content="journy.us" />
-	<meta
-		property="og:description"
-		content="a daily us geography game: connect two states in as few guesses as possible"
-	/>
+	<meta property="og:title" content={title} />
+	<meta property="og:description" content={description} />
 	<meta property="og:url" content="https://www.journy.us/" />
-	<meta property="og:image" content="https://www.journy.us/map-icon.png" />
+	<meta property="og:image" content={previewImage} />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content={previewAlt} />
 	<meta property="og:type" content="website" />
 
 	<!-- Twitter Card Meta Tags -->
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="journy.us" />
-	<meta
-		name="twitter:description"
-		content="a daily us geography game: connect two states in as few guesses as possible"
-	/>
-	<meta name="twitter:image" content="https://www.journy.us/map-icon.png" />
+	<meta name="twitter:title" content={title} />
+	<meta name="twitter:description" content={description} />
+	<meta name="twitter:image" content={previewImage} />
 </svelte:head>
 
 <div class="flex min-h-screen flex-col">
