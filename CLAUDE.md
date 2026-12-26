@@ -251,12 +251,13 @@ guess count (1–8).
 
 ---
 
-## v3 (in progress on `feature/journy-v3`)
+## v3 (in progress on `release/journy-v3`)
 
 v3 is spec driven: read [`specs/v3/prd.md`](specs/v3/prd.md) first, then the spec of the feature
 you're working on. [`specs/v3/README.md`](specs/v3/README.md) explains the process. no feature code
-starts until its spec is approved by the owner. **v3 stays on its branch until all of it is done**:
-never merge it to `main` early.
+starts until its spec is approved by the owner. each spec has its own branch
+(`feature/journy-v3.1` = f1, `v3.2` = f2...) and is merged into `release/journy-v3` once the owner has
+checked it. **v3 stays off `main` until all of it is done.**
 
 ## v2 history and decisions
 
