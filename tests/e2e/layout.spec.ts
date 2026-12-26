@@ -121,7 +121,7 @@ for (const width of [320, 375]) {
 				// the result opens ~500ms after the last guess. typing again would count as a click
 				// outside the dialog and close it, so wait for it before the next guess
 				const opened = await openDialog(page)
-					.waitFor({ timeout: 1_000 })
+					.waitFor({ timeout: 2_000 })
 					.then(() => true)
 					.catch(() => false);
 				if (opened) break;

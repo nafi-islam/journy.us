@@ -72,8 +72,11 @@ export async function openHeaderModal(page: Page, which: 'stats' | 'settings' | 
 export async function closeModal(page: Page) {
 	// a result dialog opens ~500ms after the last guess, so first wait for a dialog to be open
 	await expect(openDialog(page)).toHaveCount(1);
-	await page.keyboard.press('Escape');
-	await expect(openBackdrop(page)).toHaveCount(0);
+	// skeleton ignores escape for the first few ms after a dialog opens, so press again if needed
+	await expect(async () => {
+		if (await openBackdrop(page).count()) await page.keyboard.press('Escape');
+		await expect(openBackdrop(page)).toHaveCount(0, { timeout: 1_000 });
+	}).toPass();
 	await expect(openDialog(page)).toHaveCount(0);
 }
 
