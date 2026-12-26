@@ -1,6 +1,6 @@
 # f4: practice by region
 
-status: draft · size: m · release: v3.2 · depends on: f1 (map view box)
+status: approved · size: m · stage 3 · depends on: f1 (map view box)
 
 ## why
 

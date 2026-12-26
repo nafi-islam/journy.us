@@ -1,17 +1,18 @@
 # journy v3 prd
 
-status: **draft, waiting for owner review** · date: 2026-12-26 · branch: `feature/journy-v3`
+status: **approved 2026-12-26** · branch: `feature/journy-v3`
 
 this is the product plan for v3: what we build, why, and in what order. each feature has its own
 spec with testable requirements:
 
-| spec                                          | feature                       | size | release |
+| spec                                          | feature                       | size | stage   |
 | --------------------------------------------- | ----------------------------- | ---- | ------- |
-| [f1-road-atlas-map](f1-road-atlas-map.md)     | road-atlas map + route reveal | l    | v3.0    |
-| [f2-postcard-result](f2-postcard-result.md)   | postcard result + state facts | m    | v3.0    |
-| [f3-hints](f3-hints.md)                       | opt-in hints                  | s    | v3.1    |
-| [f4-practice-regions](f4-practice-regions.md) | practice by region            | m    | v3.2    |
-| [f5-twist-daily](f5-twist-daily.md)           | twist daily for experts       | m    | v3.3    |
+| [f1-road-atlas-map](f1-road-atlas-map.md)     | road-atlas map + route reveal | l    | stage 1 |
+| [f2-postcard-result](f2-postcard-result.md)   | postcard result + state facts | m    | stage 1 |
+| [f3-hints](f3-hints.md)                       | opt-in hints                  | s    | stage 2 |
+| [f4-practice-regions](f4-practice-regions.md) | practice by region            | m    | stage 3 |
+| [seo](seo.md)                                 | being found                   | s    | stage 1 |
+| [f5-twist-daily](f5-twist-daily.md)           | twist daily for experts       | m    | stage 4 |
 
 ## 1. problem
 
@@ -25,7 +26,7 @@ journy v2 fixed the foundation, but the game itself still plays like v1. three g
   one part of the country, and an expert has nothing left after the daily.
 
 evidence: these come from the owner's own play, the owner's feedback on v2 and a comparison with
-travle. we have no player research or usage numbers yet (see section 7).
+travle. usage: 22 visitors in the last month (vercel web analytics, december 2026).
 
 ## 2. goals
 
@@ -33,7 +34,8 @@ travle. we have no player research or usage numbers yet (see section 7).
 2. every finished daily shows the route and teaches one sourced fact.
 3. a stuck player can get help without quitting and without spoiling the default game.
 4. learners can practice one region, and experts get a second, harder puzzle every day.
-5. nothing regresses: saved stats, the main daily, speed and accessibility.
+5. people find it: at least 100 visitors a month, from 22 today (see [seo](seo.md)).
+6. nothing regresses: saved stats, the main daily, speed and accessibility.
 
 ## 3. non-goals
 
@@ -77,49 +79,44 @@ every feature must meet these. `x` ids are referenced from the specs.
   everything works by keyboard; shapes keep at least 3:1 contrast in light and dark.
 - **x5 reduced motion**: with `prefers-reduced-motion`, every animation is replaced by its end state.
 - **x6 small phones**: every new screen passes `layout.spec.ts` at 320px and 375px.
-- **x7 browsers**: chrome, safari (webkit) and firefox. the suite only runs in chrome today, so
-  adding webkit and firefox is part of m0.
-- **x8 docs**: each feature updates `CLAUDE.md`, the help dialog and the patch notes.
+- **x7 browsers**: chrome, safari (webkit) and firefox. the suite runs in
+  all three.
+- **x8 tests**: every feature ships with tests for its happy and unhappy paths, in all three browsers.
+- **x9 docs**: each feature updates `CLAUDE.md`, the help dialog and the patch notes.
 
 ## 7. success metrics
 
-we have no baseline. vercel web analytics counts visits today, and custom events (hint used, twist
-played) need a [pro or enterprise plan](https://vercel.com/docs/analytics/custom-events). until the
-owner confirms the plan and shares four weeks of visit numbers, the usage targets below are
-**hypotheses**.
+baseline: 22 visitors a month. the project is on vercel's hobby plan, which counts visits and
+referrers but not [custom events](https://vercel.com/docs/analytics/custom-events) (pro only), so we
+can't measure hint or twist use. we judge those by feedback instead.
 
-| metric                                          | how                        | target                | when         |
-| ----------------------------------------------- | -------------------------- | --------------------- | ------------ |
-| returning players keep their stats              | storage tests + owner save | 100%                  | pre-release  |
-| daily visitors, 4 weeks before vs after         | vercel web analytics       | no drop; stretch +15% | v3.0 + 30d   |
-| visits from shared links                        | web analytics referrers    | up from baseline      | v3.0 + 30d   |
-| lighthouse mobile performance / accessibility   | lighthouse, production     | ≥ 90 / 100            | each release |
-| players who finish the daily and open the twist | custom event (pro only)    | ≥ 20%                 | v3.3 + 30d   |
-| dailies that use a hint                         | custom event (pro only)    | 5–30%                 | v3.1 + 30d   |
-
-a hint rate above 30% would mean the daily is too hard; below 5%, that the button isn't noticed.
+| metric                                        | how                        | target                   | when          |
+| --------------------------------------------- | -------------------------- | ------------------------ | ------------- |
+| monthly visitors                              | vercel web analytics       | ≥ 100; stretch 300       | release + 30d |
+| visits from directories and shared links      | web analytics referrers    | at least 3 sources       | release + 30d |
+| search impressions                            | google search console      | growing month over month | monthly       |
+| returning players keep their stats            | storage tests + owner save | 100%                     | pre-release   |
+| lighthouse mobile performance / accessibility | lighthouse, production     | ≥ 90 / 100               | each stage    |
 
 ## 8. release plan
 
-ship in four releases rather than one big one. each is playable on its own, easy to roll back, and
-tells us something before the next.
+**four stages, all on `feature/journy-v3`. nothing goes to `main` until every stage is done**, then v3
+ships once as **v3.0.0**. each stage ends playable, tested in three browsers and checked on a vercel
+preview, so any stage is a safe place to return to.
 
-| step   | contents                                                                                                  | done when                                  |
-| ------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| **m0** | v2.0.2: delete the v1 puzzle file, its generator and the legacy code path; add webkit + firefox test runs | suite green in 3 browsers                  |
-| **m1** | f1 mockups (2–3 static directions)                                                                        | owner picks one                            |
-| **m2** | f1 build + f2 fact drafting in parallel                                                                   | f1 acceptance passes                       |
-| **m3** | f2 build, then **release v3.0**                                                                           | preview checked on a real iphone + android |
-| **m4** | f3, **release v3.1**                                                                                      | f3 acceptance passes                       |
-| **m5** | f4, **release v3.2**                                                                                      | f4 acceptance passes                       |
-| **m6** | f5, **release v3.3**                                                                                      | f5 acceptance passes                       |
+| step   | contents                                                                           | done when                        |
+| ------ | ---------------------------------------------------------------------------------- | -------------------------------- |
+| **m0** | ✅ v1 puzzle file and legacy code deleted, tests in 3 browsers, unhappy-path tests | done 2026-12-26                  |
+| **m1** | f1 mockups (2–3 static directions)                                                 | owner picks one                  |
+| **m2** | **stage 1**: f1 map, f2 postcard + facts, seo                                      | specs pass, owner checks preview |
+| **m3** | **stage 2**: f3 hints                                                              | specs pass, owner checks preview |
+| **m4** | **stage 3**: f4 regions                                                            | specs pass, owner checks preview |
+| **m5** | **stage 4**: f5 twist                                                              | specs pass, owner checks preview |
+| **m6** | release v3.0.0: full regression, real iphone + android, a real v2 save, then merge | live and smoke tested            |
 
-- **why v3.0 is f1 + f2**: together they are the redesign, which is what makes this a major version.
-  f3–f5 are additions, so they are minor versions under our semver rule.
-- **fixed date**: the archive is planned for 2027-04-07 (challenge #731). v3.0 should be live first
-  so the anniversary launches on the new look.
-- **branches**: `feature/journy-v3` carries v3.0. each later feature branches from `main`.
-- if we run short on time, cut in this order: f5, f4, then f1's p1 items. never cut m0.
+- **fixed date**: the archive is planned for 2027-04-07 (challenge #731), ideally on the new look.
+- production fixes don't wait for v3: they go to `main` as v2.0.x and are merged into this branch.
+- if we run short on time, cut in this order: f5, f4, then f1's p1 items.
 
 ## 9. risks
 
@@ -145,13 +142,13 @@ changed:
 4. **facts rotate by least-recently-used state.** picking from the best route alone would show
    missouri about 50 times in 465 days and eight states never. (f2)
 
-## 11. open questions
+## 11. decisions
 
-| #   | question                                                             | who   | blocks        |
-| --- | -------------------------------------------------------------------- | ----- | ------------- |
-| q1  | four releases (recommended) or everything at once as v3.0?           | owner | m2 planning   |
-| q2  | replace the compass hint with "lift the fog"?                        | owner | f3            |
-| q3  | share marker: `💡💡` (recommended) or `💡2`?                         | owner | f3            |
-| q4  | which vercel plan is the project on, and what are the visit numbers? | owner | metrics only  |
-| q5  | approve the playwright webkit + firefox download?                    | owner | m0            |
-| q6  | which map direction?                                                 | owner | f1 (after m1) |
+| #   | question                   | answer (owner, 2026-12-26)                    |
+| --- | -------------------------- | --------------------------------------------- |
+| q1  | stages or all at once?     | four stages, contained on the feature branch  |
+| q2  | compass or "lift the fog"? | lift the fog                                  |
+| q3  | share marker               | option a: one 💡 per hint                     |
+| q4  | vercel plan and visitors   | hobby; 22 visitors a month, goal at least 100 |
+| q5  | webkit + firefox download  | approved, done                                |
+| q6  | which map direction?       | **open**: after the m1 mockups                |

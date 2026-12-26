@@ -39,7 +39,7 @@ Make sure you have the following installed:
 
 - [Node.js](https://nodejs.org/) (v22.17 or later)
 - [npm](https://www.npmjs.com/)
-- [Google Chrome](https://www.google.com/chrome/) (for the browser tests)
+- [Google Chrome](https://www.google.com/chrome/), plus `npx playwright install webkit firefox` (for the browser tests)
 
 ### Clone the Repository
 
@@ -76,7 +76,7 @@ npm run build
 
 ## 🔥 Contributing
 
-I'm all for contributions! Feel free to fork the repo, create a new branch, and submit a pull request. Start with [`CLAUDE.md`](CLAUDE.md): it explains how the game works, the project structure, and the conventions. The game logic lives in `src/lib/engine` and the user interface in `src/lib/components`.
+I'm all for contributions! Feel free to fork the repo, create a new branch, and submit a pull request. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first (it includes the rules for AI-assisted work), then [`CLAUDE.md`](CLAUDE.md): it explains how the game works, the project structure, and the conventions. The game logic lives in `src/lib/engine` and the user interface in `src/lib/components`.
 
 1. Fork the repo
 2. Create a new branch (`git checkout -b feature-branch`)

@@ -1,6 +1,6 @@
 # f2: postcard result + state facts
 
-status: draft · size: m · release: v3.0 · depends on: f1 (route drawing)
+status: approved · size: m · stage 1 · depends on: f1 (route drawing)
 
 ## why
 

@@ -1,6 +1,6 @@
 # f3: hints
 
-status: draft, **q2 and q3 need an answer** · size: s · release: v3.1 · depends on: f1 (fog)
+status: approved · size: s · stage 2 · depends on: f1 (fog)
 
 ## why
 
@@ -52,13 +52,12 @@ giving the answer (the exception is maine, which has a single neighbor).
 **f3-r5 honest share.** the first line gets one 💡 per hint; without hints it is exactly today's text.
 
 ```
-option a (recommended)        option b
-journy #629 4/6 💡💡          journy #629 4/6 💡2
-🟩🟧🟩🟩                      🟩🟧🟩🟩
-https://www.journy.us/        https://www.journy.us/
+journy #629 4/6 💡💡
+🟩🟧🟩🟩
+https://www.journy.us/
 ```
 
-option a needs no explaining and matches the emoji row. with a maximum of two, it never gets long.
+this needs no explaining and matches the emoji row. with a maximum of two, it never gets long.
 
 **f3-r6 saved.** a reload keeps the hints used and what they showed.
 
@@ -72,4 +71,4 @@ option a needs no explaining and matches the emoji row. with a maximum of two, i
 ## test plan
 
 - unit: distance for all pairs; furthest point with none, some and disconnected guesses; share text for 0, 1, 2.
-- browser: full hint flow, reload in the middle, finished game, purist run identical to v3.0.
+- browser: full hint flow, reload in the middle, finished game, purist run identical to stage 1.

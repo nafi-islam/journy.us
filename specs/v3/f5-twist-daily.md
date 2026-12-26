@@ -1,6 +1,6 @@
 # f5: twist daily
 
-status: draft · size: m · release: v3.3 · depends on: f1, f2; reuses the daily generator
+status: approved · size: m · stage 4 · depends on: f1, f2; reuses the daily generator
 
 ## why
 
@@ -46,7 +46,7 @@ challenge while the main daily stays the same for everyone.
 - [ ] types alternate day by day; no pair repeats within 60 days; the same closed state or stop doesn't
       repeat within 7 days (missouri alone is 19% of detours, so this needs a rule)
 - [ ] never the same pair as that day's main daily, in either direction
-- [ ] rolls over at the player's local midnight. twist #1 is the v3.3 release day
+- [ ] rolls over at the player's local midnight. twist #1 is the v3.0.0 release day
 
 **f5-r4 playing it.**
 

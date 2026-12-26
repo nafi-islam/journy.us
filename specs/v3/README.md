@@ -20,4 +20,5 @@ but don't block it.
 | [f2 postcard result](f2-postcard-result.md)   | draft  |
 | [f3 hints](f3-hints.md)                       | draft  |
 | [f4 practice regions](f4-practice-regions.md) | draft  |
+| [seo](seo.md)                                 | draft  |
 | [f5 twist daily](f5-twist-daily.md)           | draft  |

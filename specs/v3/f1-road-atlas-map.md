@@ -1,6 +1,6 @@
 # f1: road-atlas map
 
-status: draft · size: l · release: v3.0 · depends on: m0
+status: approved · size: l · stage 1 · depends on: m0
 
 ## why
 
