@@ -91,3 +91,19 @@ export function countStatesBetween(
 	const path = findShortestPath(start, target, graph);
 	return path ? path.length - 2 : null;
 }
+
+// Function to find the shortest route that only uses guessed states (null if they don't connect)
+// used to draw the player's own route when the game ends. extra guesses are simply left out
+export function findGuessedRoute(
+	start: string,
+	target: string,
+	guessed: string[],
+	graph: StatesGraph = statesGraph
+): string[] | null {
+	const known = new Set([start, ...guessed, target]);
+	const guessedGraph: StatesGraph = {};
+	for (const state of known) {
+		guessedGraph[state] = (graph[state] ?? []).filter((neighbor) => known.has(neighbor));
+	}
+	return findShortestPath(start, target, guessedGraph);
+}

@@ -2,7 +2,12 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { statesGraph } from './statesGraph';
-import { countStatesBetween, findAllShortestPaths, findShortestPath } from './search';
+import {
+	countStatesBetween,
+	findAllShortestPaths,
+	findGuessedRoute,
+	findShortestPath
+} from './search';
 
 // Function to check that every step of a path crosses a real border
 function isConnectedPath(path: string[]): boolean {
@@ -116,5 +121,33 @@ describe('countStatesBetween', () => {
 	it('counts the states strictly between start and target', () => {
 		expect(countStatesBetween('Utah', 'Tennessee')).toBe(3);
 		expect(countStatesBetween('Texas', 'Oklahoma')).toBe(0);
+	});
+});
+
+describe('findGuessedRoute', () => {
+	const best = ['Utah', 'Wyoming', 'Nebraska', 'Missouri', 'Tennessee'];
+
+	it('finds the route in any guess order', () => {
+		const guessed = ['Missouri', 'Wyoming', 'Nebraska'];
+		expect(findGuessedRoute('Utah', 'Tennessee', guessed)).toEqual(best);
+	});
+
+	it('leaves out guesses that are not on the way', () => {
+		const guessed = ['Maine', 'Wyoming', 'Texas', 'Nebraska', 'Missouri'];
+		expect(findGuessedRoute('Utah', 'Tennessee', guessed)).toEqual(best);
+	});
+
+	it('follows a longer route when that is what was guessed', () => {
+		const guessed = ['Arizona', 'New Mexico', 'Colorado', 'Kansas', 'Missouri'];
+		expect(findGuessedRoute('California', 'Tennessee', guessed)).toEqual([
+			'California',
+			...guessed,
+			'Tennessee'
+		]);
+	});
+
+	it('is null when the guesses do not connect, or there are none', () => {
+		expect(findGuessedRoute('Utah', 'Tennessee', ['Wyoming', 'Missouri'])).toBeNull();
+		expect(findGuessedRoute('Utah', 'Tennessee', [])).toBeNull();
 	});
 });
