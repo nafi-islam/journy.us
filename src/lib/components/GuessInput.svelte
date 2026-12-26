@@ -102,7 +102,7 @@
 				placeholder="Enter a state..."
 				aria-label="state guess"
 				autocomplete="off"
-				class="input"
+				class="input font-note text-lg"
 			/>
 		</Combobox.Control>
 		<Portal>
@@ -124,7 +124,7 @@
 		type="button"
 		onclick={onButtonClick}
 		data-testid="main-button"
-		class="btn min-w-28 border border-primary-500 text-primary-700-300 transition-colors hover:preset-filled-primary-500 disabled:opacity-50"
+		class="btn min-w-28 border border-primary-500 font-note text-lg text-primary-700-300 transition-colors hover:preset-filled-primary-500 disabled:opacity-50"
 		disabled={game.isLoading}
 	>
 		{buttonLabel}

@@ -6,6 +6,7 @@ import { statesGraph, type StatesGraph } from './engine/statesGraph.ts';
 import { evaluateGame, isGameOver, isWin, type GameEvaluation } from './engine/rules.ts';
 import { checkGuess, type GuessCheck } from './engine/game.ts';
 import { getRandomStatePair } from './engine/practice.ts';
+import { findGuessedRoute } from './engine/search.ts';
 import { getGeneratedPuzzle, getTodayKey, type DailyPuzzle } from './engine/daily.ts';
 import {
 	ensureStorageVersion,
@@ -20,8 +21,17 @@ export type DialogName = 'stats' | 'settings' | 'help' | 'practice-result' | nul
 
 // v1 showed "finding your journy..." for a moment on first load
 const FIRST_LOAD_DELAY = 800;
-// v1 opened the result modal shortly after the last guess
+// v1 opened the result modal shortly after the last guess (still used when nothing is animated)
 const RESULT_DELAY = 500;
+// the routes are drawn on the map first: one route, or yours and then the best one.
+// keep in sync with the animations in Map.svelte
+const REVEAL_ONE_ROUTE = 1500;
+const REVEAL_TWO_ROUTES = 2400;
+
+// Function to check if the player asked their device for less motion
+function prefersReducedMotion(): boolean {
+	return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 class JournyGame {
 	// the puzzle on screen (daily or practice)
@@ -54,6 +64,22 @@ class JournyGame {
 	// the daily is finished and we're not in practice: the main button offers practice
 	hasPlayedToday = $derived(this.showPractice && !this.practiceMode);
 
+	// the routes drawn on the map when the game is over
+	// your route is null when the guesses never connected. the best one is null when yours is as short
+	yourRoute = $derived(
+		isWin(this.status.status)
+			? findGuessedRoute(this.start, this.target, this.guessedStates, this.graph)
+			: null
+	);
+	bestRoute = $derived.by(() => {
+		if (!isGameOver(this.status.status)) return null;
+		const best = this.status.shortestPath;
+		return this.yourRoute?.length === best.length ? null : best;
+	});
+
+	// the routes are being drawn right now (a tap or a key skips to the result)
+	revealing = $state(false);
+
 	private resultShownDaily = false;
 	private resultShownPractice = false;
 
@@ -61,11 +87,13 @@ class JournyGame {
 	// player taps practice right away) the pending result is cancelled, so a practice result never
 	// pops up for a practice game that hasn't been played
 	private resultTimer: ReturnType<typeof setTimeout> | null = null;
+	private showResult = () => {};
 
 	// Function to cancel a result dialog that hasn't opened yet
 	private cancelPendingResult() {
 		if (this.resultTimer) clearTimeout(this.resultTimer);
 		this.resultTimer = null;
+		this.revealing = false;
 	}
 
 	// Function to start the game when the page loads
@@ -115,7 +143,7 @@ class JournyGame {
 		this.showPractice = isGameOver(this.status.status);
 
 		// a finished daily whose result was never shown (e.g. finished in v1) shows it once
-		if (this.showPractice && !this.resultShownDaily) this.onGameOver();
+		if (this.showPractice && !this.resultShownDaily) this.onGameOver(false);
 	}
 
 	// Generate new practice mode states (always a new puzzle, never the daily: v1 bug 2)
@@ -198,8 +226,9 @@ class JournyGame {
 		this.resultsVersion++;
 	}
 
-	// Function to handle the end of a game: save, celebrate, show the result
-	onGameOver() {
+	// Function to handle the end of a game: save, draw the routes, then celebrate and show the result
+	// (a finished daily that is only being restored after a reload doesn't replay the drawing)
+	onGameOver(reveal = true) {
 		if (this.practiceMode) {
 			if (this.resultShownPractice) return;
 			this.resultShownPractice = true;
@@ -210,18 +239,28 @@ class JournyGame {
 			this.resultShownDaily = true;
 		}
 
-		if (isWin(this.status.status)) celebrate();
-
 		// decide which result to show now, not when the timer fires
 		const resultDialog: DialogName = this.practiceMode ? 'practice-result' : 'stats';
 		const dailyDate = this.daily?.dateKey;
+		const won = isWin(this.status.status);
 		this.cancelPendingResult();
-		this.resultTimer = setTimeout(() => {
-			this.resultTimer = null;
+
+		this.showResult = () => {
+			this.cancelPendingResult();
+			if (won) celebrate();
 			this.dialog = resultDialog;
 			// only a result that was really shown counts as seen (no replay after a reload)
 			if (resultDialog === 'stats' && dailyDate) markDailyResultSeen(dailyDate);
-		}, RESULT_DELAY);
+		};
+
+		this.revealing = reveal && !prefersReducedMotion();
+		const revealTime = this.yourRoute && this.bestRoute ? REVEAL_TWO_ROUTES : REVEAL_ONE_ROUTE;
+		this.resultTimer = setTimeout(this.showResult, this.revealing ? revealTime : RESULT_DELAY);
+	}
+
+	// Function to skip the rest of the drawing and show the result now
+	skipReveal() {
+		if (this.revealing) this.showResult();
 	}
 
 	// Function to close the open dialog (closing the practice result offers "play again")
