@@ -251,7 +251,13 @@ guess count (1–8).
 
 ---
 
-## v2 refactor (in progress on `refactor/journy-v2`)
+## v3 (planning on `feature/journy-v3`)
+
+v3 is spec driven: read [`specs/v3/prd.md`](specs/v3/prd.md) first, then the spec of the feature
+you're working on. [`specs/v3/README.md`](specs/v3/README.md) explains the process. no feature code
+starts until its spec is approved by the owner.
+
+## v2 refactor (released: v2.0.0 on 2026-10-16)
 
 goal: a **refactor and sophisticated redesign, not a rewrite**. keep journy's soul (daily,
 wordle-esque, vintage road-trip look, lowercase voice, fog-of-war daily map, emoji share,
@@ -276,6 +282,8 @@ confetti). **keep v1's code and logic wherever possible.**
 - **m4 — release**: preview deploy, real-device testing, v1 save import check, switch date.
 
 ### feature track (after v2.0)
+
+now specified in `specs/v3/`, which replaces the short descriptions below where they differ.
 
 f1 road-atlas map (hand-drawn style, fog of war, route reveal animation, android haptics) ·
 f2 postcard result screen with a sourced state fact · f3 opt-in hints (warmer / colder, then
