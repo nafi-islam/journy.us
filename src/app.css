@@ -5,23 +5,63 @@
 @import '@skeletonlabs/skeleton/themes/vintage';
 
 @import '@fontsource/gloria-hallelujah/latin-400.css';
-@import '@fontsource/abril-fatface/latin-400.css';
+@import '@fontsource/patrick-hand/latin-400.css';
 
 /* dark mode follows the .dark class on <html> (set before paint in app.html, toggled in settings) */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
 	--font-hand: 'Gloria Hallelujah', cursive;
-	--font-display: 'Abril Fatface', serif;
+	--font-note: 'Patrick Hand', cursive;
 }
 
-/* journy's look = skeleton's vintage preset (same orange / green / cyan palette as v1)
-   with abril fatface headings, like v1's vintage theme. this sits outside any layer so it
-   wins over the theme file */
+/* journy's look = a field notebook: skeleton's vintage preset (same orange / green / cyan palette as
+   v1) on paper instead of gray, with handwritten headings. this sits outside any layer so it wins
+   over the theme file */
 [data-theme='vintage'] {
-	--typo-heading--font-family: var(--font-display);
+	--typo-heading--font-family: var(--font-hand);
 	--typo-heading--font-weight: normal;
-	--typo-heading--letter-spacing: 0.01em;
+	--typo-heading--color-light: var(--color-surface-950);
+	--radius-base: 0.5rem;
+
+	/* paper (50) to pencil (950). the middle shades keep skeleton's light / dark pairs working */
+	--color-surface-50: #fdfcf7;
+	--color-surface-100: #f0efe8;
+	--color-surface-200: #d5d9d9;
+	--color-surface-300: #aeb7bb;
+	--color-surface-400: #87939a;
+	--color-surface-500: #67747b;
+	--color-surface-600: #525f66;
+	--color-surface-700: #414d54;
+	--color-surface-800: #354047;
+	--color-surface-900: #283036;
+	--color-surface-950: #1d2327;
+}
+
+/* the map's pens and paper (Map.svelte) */
+:root {
+	--map-paper: #fffefa;
+	--map-grid: #dfe9ee;
+	--map-pencil: #3b4247;
+	--map-fog: #858f94;
+	--map-start: #d95f14;
+	--map-target: #35875a;
+	--map-guess: #2c8ca0;
+	--map-unplayed: #a9b3b8;
+	--map-yours: #d3302f;
+	--map-best: #2f56b0;
+}
+:root.dark {
+	--map-paper: #232b30;
+	--map-grid: #313c43;
+	--map-pencil: #dfe5e4;
+	--map-fog: #8b989f;
+	--map-start: #ff9a5a;
+	--map-target: #86d19a;
+	--map-guess: #74c7d8;
+	--map-unplayed: #5f6d75;
+	--map-yours: #ff7070;
+	--map-best: #a9c7ff;
 }
 
 /* explicit page colors for light and dark. safari on ios 26 tints the status bar from the page
@@ -40,22 +80,6 @@ html.dark body {
 	html,
 	body {
 		@apply min-h-full;
-	}
-
-	body {
-		/* warm paper-like backdrop with a soft glow, light and dark */
-		background-image:
-			radial-gradient(
-				60rem 30rem at 50% -10rem,
-				--alpha(var(--color-primary-500) / 12%),
-				transparent
-			),
-			radial-gradient(
-				40rem 30rem at 100% 100%,
-				--alpha(var(--color-tertiary-500) / 8%),
-				transparent
-			);
-		background-attachment: fixed;
 	}
 }
 
@@ -79,8 +103,34 @@ html.dark body {
 		animation: pop-in 260ms ease-out both;
 	}
 
+	/* a pencil line being drawn. the path needs pathLength="1" */
+	@keyframes draw {
+		from {
+			stroke-dashoffset: 1;
+		}
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+	.animate-draw {
+		stroke-dasharray: 1;
+		animation: draw 320ms ease-out both;
+	}
+
+	/* shading that follows the line */
+	@keyframes shade {
+		from {
+			opacity: 0;
+		}
+	}
+	.animate-shade {
+		animation: shade 260ms ease-out 120ms both;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
-		.animate-pop-in {
+		.animate-pop-in,
+		.animate-draw,
+		.animate-shade {
 			animation: none;
 		}
 	}

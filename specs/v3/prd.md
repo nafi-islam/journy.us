@@ -107,7 +107,7 @@ preview, so any stage is a safe place to return to.
 | step   | contents                                                                           | done when                        |
 | ------ | ---------------------------------------------------------------------------------- | -------------------------------- |
 | **m0** | ✅ v1 puzzle file and legacy code deleted, tests in 3 browsers, unhappy-path tests | done 2026-12-26                  |
-| **m1** | f1 mockups (2–3 static directions)                                                 | owner picks one                  |
+| **m1** | ✅ f1 mockups                                                                      | owner picked the field notebook  |
 | **m2** | **stage 1**: f1 map, f2 postcard + facts, seo                                      | specs pass, owner checks preview |
 | **m3** | **stage 2**: f3 hints                                                              | specs pass, owner checks preview |
 | **m4** | **stage 3**: f4 regions                                                            | specs pass, owner checks preview |
