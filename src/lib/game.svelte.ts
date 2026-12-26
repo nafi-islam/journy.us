@@ -6,13 +6,7 @@ import { statesGraph, type StatesGraph } from './engine/statesGraph.ts';
 import { evaluateGame, isGameOver, isWin, type GameEvaluation } from './engine/rules.ts';
 import { checkGuess, type GuessCheck } from './engine/game.ts';
 import { getRandomStatePair } from './engine/practice.ts';
-import {
-	getGeneratedPuzzle,
-	getLegacyPuzzle,
-	getTodayKey,
-	isLegacyDate,
-	type DailyPuzzle
-} from './engine/daily.ts';
+import { getGeneratedPuzzle, getTodayKey, type DailyPuzzle } from './engine/daily.ts';
 import {
 	ensureStorageVersion,
 	loadDailyProgress,
@@ -33,10 +27,10 @@ class JournyGame {
 	// the puzzle on screen (daily or practice)
 	start = $state('');
 	target = $state('');
-	graph = $state.raw<StatesGraph>(statesGraph); // legacy dailies use the v1 graph
+	graph = $state.raw<StatesGraph>(statesGraph); // the map this puzzle is played on
 	guessedStates = $state<string[]>([]);
 
-	// today's daily (kept so switching back from practice doesn't refetch)
+	// today's daily (kept so switching back from practice doesn't rebuild it)
 	daily = $state.raw<DailyPuzzle | null>(null);
 
 	practiceMode = $state(false);
@@ -75,53 +69,36 @@ class JournyGame {
 	}
 
 	// Function to start the game when the page loads
-	async init() {
+	init() {
 		ensureStorageVersion(); // marks journyStorageVersion, never rewrites v1 data
 
 		const started = Date.now();
-		await this.loadDailyChallengeAndProgress();
+		this.loadDailyChallengeAndProgress();
 
 		const remaining = FIRST_LOAD_DELAY - (Date.now() - started);
 		setTimeout(() => (this.isLoading = false), Math.max(0, remaining));
 	}
 
-	// Load today's challenge (v1 json before SWITCH_DATE, generated from the date after)
-	async setDailyChallenge() {
+	// Load today's challenge (generated from the date)
+	setDailyChallenge() {
 		const today = getTodayKey(); // YYYY-MM-DD format
 
-		if (this.daily?.dateKey === today) return; // avoid refetching
+		if (this.daily?.dateKey === today) return; // already generated
 
-		try {
-			let todayChallenge: DailyPuzzle | null;
-
-			if (isLegacyDate(today)) {
-				const res = await fetch('/validChallenges.json');
-				todayChallenge = getLegacyPuzzle(today, await res.json());
-			} else {
-				todayChallenge = getGeneratedPuzzle(today);
-			}
-
-			if (todayChallenge) {
-				this.daily = todayChallenge;
-			} else {
-				console.error(`No challenge found for ${today}`);
-			}
-		} catch (error) {
-			console.error('Failed to load the daily challenge:', error);
-		}
+		this.daily = getGeneratedPuzzle(today);
 	}
 
 	// Function to show today's daily with any saved progress
-	async loadDailyChallengeAndProgress() {
+	loadDailyChallengeAndProgress() {
 		this.cancelPendingResult();
-		await this.setDailyChallenge();
+		this.setDailyChallenge();
 		if (!this.daily) return;
 
 		this.practiceMode = false;
 		this.showPlayAgain = false;
 		this.start = this.daily.start;
 		this.target = this.daily.target;
-		this.graph = this.daily.graph;
+		this.graph = statesGraph;
 		this.restoreDailyProgress();
 	}
 
@@ -156,11 +133,11 @@ class JournyGame {
 	}
 
 	// Function to switch between the daily challenge and practice (settings switch)
-	async setMode(practice: boolean) {
+	setMode(practice: boolean) {
 		if (practice) {
 			this.setPracticeMode();
 		} else {
-			await this.loadDailyChallengeAndProgress();
+			this.loadDailyChallengeAndProgress();
 		}
 	}
 

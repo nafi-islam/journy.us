@@ -6,7 +6,5 @@ yarn.lock
 # Generated / data files
 /static/
 src/lib/map/mapData.ts
-generateValidChallenges/output/
-generateValidChallenges/
 .vscode/
 .claude/

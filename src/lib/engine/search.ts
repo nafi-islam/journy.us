@@ -1,5 +1,5 @@
 // breadth-first search over the states graph (ported from v1 utils.ts)
-// every function takes an optional graph so legacy daily puzzles can use the v1 graph
+// every function takes an optional graph so a puzzle can be played on a different map
 
 import { statesGraph, type StatesGraph } from './statesGraph';
 

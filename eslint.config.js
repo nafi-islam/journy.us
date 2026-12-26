@@ -31,9 +31,5 @@ export default defineConfig(
 				parser: ts.parser
 			}
 		}
-	},
-	{
-		// v1's standalone generator (deleted after SWITCH_DATE) is not part of the app
-		ignores: ['generateValidChallenges/']
 	}
 );

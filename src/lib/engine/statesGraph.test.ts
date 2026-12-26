@@ -2,8 +2,6 @@
 
 import { describe, expect, it } from 'vitest';
 import { statesGraph, type StatesGraph } from './statesGraph';
-import { legacyStatesGraph } from './legacy';
-import { statesGraph as generatorGraph } from '../../../generateValidChallenges/src/statesGraph';
 
 const states = Object.keys(statesGraph);
 
@@ -28,11 +26,6 @@ function reachableFrom(start: string, graph: StatesGraph): Set<string> {
 // Function to count the borders in a graph
 function countBorders(graph: StatesGraph): number {
 	return Object.keys(graph).reduce((total, state) => total + graph[state].length, 0) / 2;
-}
-
-// Function to sort every neighbor list so graphs can be compared ignoring order
-function sortedGraph(graph: StatesGraph): StatesGraph {
-	return Object.fromEntries(Object.entries(graph).map(([state, n]) => [state, [...n].sort()]));
 }
 
 describe('statesGraph', () => {
@@ -77,21 +70,5 @@ describe('statesGraph', () => {
 	it('treats both four corners diagonals the same way (neither counts)', () => {
 		expect(statesGraph['Arizona']).not.toContain('Colorado');
 		expect(statesGraph['Utah']).not.toContain('New Mexico');
-	});
-});
-
-describe('legacyStatesGraph (v1 graph for legacy daily puzzles)', () => {
-	it('is the v1 graph: the current graph plus arizona-colorado', () => {
-		expect(countBorders(legacyStatesGraph)).toBe(106);
-		expect(legacyStatesGraph['Arizona']).toContain('Colorado');
-		expect(legacyStatesGraph['Colorado']).toContain('Arizona');
-	});
-
-	it('matches the copy used by generateValidChallenges (ignoring neighbor order)', () => {
-		expect(sortedGraph(legacyStatesGraph)).toEqual(sortedGraph(generatorGraph));
-	});
-
-	it('does not change the current graph', () => {
-		expect(statesGraph['Arizona']).not.toContain('Colorado');
 	});
 });

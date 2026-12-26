@@ -2,10 +2,10 @@
 
 import { expect, type Page } from '@playwright/test';
 
-// the daily on utc 2026-10-11 (challenge #553): utah -> tennessee, optimal 3, budget 6
+// the daily on 2027-01-23 (challenge #657): utah -> tennessee, optimal 3, budget 6
 // best path: utah -> wyoming -> nebraska -> missouri -> tennessee
-export const TEST_DAY = new Date('2026-10-11T15:00:00Z');
-export const TEST_DATE_KEY = '2026-10-11';
+export const TEST_DAY = new Date('2027-01-23T15:00:00Z');
+export const TEST_DATE_KEY = '2027-01-23';
 export const OPTIMAL_GUESSES = ['Wyoming', 'Nebraska', 'Missouri'];
 
 // Function to set the browser clock to a moment and let it keep running
@@ -60,6 +60,10 @@ export async function openHeaderModal(page: Page, which: 'stats' | 'settings' | 
 	const label = { stats: 'statistics', settings: 'settings', help: 'how to play' }[which];
 	await page.getByRole('button', { name: label, exact: true }).click();
 	await expect(openBackdrop(page)).toHaveCount(1);
+	// skeleton only listens for escape once it has taken the focus (a few ms after opening)
+	await expect
+		.poll(() => openDialog(page).evaluate((dialog) => dialog.contains(document.activeElement)))
+		.toBe(true);
 }
 
 // Function to close whatever modal is open and wait for its fade-out to finish
@@ -79,6 +83,21 @@ export function statTile(
 	label: 'Played' | 'Win Rate' | 'Current Streak' | 'Max Streak'
 ) {
 	return page.getByTestId(`stat-${label}`).locator('p').first();
+}
+
+// Function to keep what the page copies, so tests can read it in every browser
+// (safari and firefox don't let a page read the clipboard without asking the player)
+export async function captureClipboard(page: Page) {
+	await page.addInitScript(() => {
+		const copied: string[] = [];
+		Object.assign(window, { copied });
+		navigator.clipboard.writeText = async (text: string) => void copied.push(text);
+	});
+}
+
+// Function to read the last text the page copied (needs captureClipboard first)
+export async function readCopied(page: Page): Promise<string | undefined> {
+	return page.evaluate(() => (window as unknown as { copied: string[] }).copied.at(-1));
 }
 
 // Function to read a localStorage key as json
