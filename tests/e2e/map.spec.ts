@@ -49,6 +49,18 @@ test('f1-r3: the start and the target have their own marks', async ({ page }) =>
 	expect(shapes[0]).not.toBe(shapes[1]); // different shapes, not only different colors
 });
 
+test('f1-r3: small states are shaded like every other guess, with finer lines', async ({
+	page
+}) => {
+	await openDaily(page);
+	for (const state of ['Texas', 'Vermont', 'Rhode Island']) await guess(page, state);
+	const fills = await page
+		.locator('[data-role="guess"]')
+		.evaluateAll((paths) => paths.map((path) => path.getAttribute('fill')).sort());
+	expect(fills).toEqual(['url(#hatch-guess)', 'url(#hatch-guess-fine)', 'url(#hatch-guess-fine)']);
+	await expect(page.locator('#hatch-guess-fine')).toHaveCount(1); // a missing pattern draws nothing
+});
+
 test('f1-r4: the best possible game draws one route, then shows the result', async ({ page }) => {
 	await openDaily(page);
 	for (const state of OPTIMAL_GUESSES) await guess(page, state);
@@ -61,7 +73,7 @@ test('f1-r4: the best possible game draws one route, then shows the result', asy
 	await expect(openDialog(page).getByText('Congratulations!')).toBeVisible();
 	await expect(drawing(page)).toHaveCount(0);
 	await closeModal(page);
-	await expect(page.getByTestId('route-key')).toHaveText('your route: 3');
+	await expect(page.getByTestId('route-key')).toHaveText('your route: 3 states');
 });
 
 test('f1-r4: a longer win draws your route and the best one', async ({ page }) => {
@@ -72,8 +84,8 @@ test('f1-r4: a longer win draws your route and the best one', async ({ page }) =
 	await expect(bestRoute(page)).toHaveCount(1);
 	await closeModal(page);
 	await expect(page.getByTestId('route-key').locator('li')).toHaveText([
-		'your route: 4',
-		'best route: 3'
+		'your route: 4 states',
+		'best route: 3 states'
 	]);
 	// the states you missed (wyoming and nebraska) are drawn without shading
 	expect((await roles(page)).filter((role) => role === 'missed')).toHaveLength(2);

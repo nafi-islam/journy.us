@@ -64,9 +64,9 @@ next guess. the start and target carry distinct postmark marks, so they differ b
 ## design notes
 
 - shading angle and mark shape differ for the start, target and guesses, so color is never the only clue.
-- states too small to hold a mark (rhode island, delaware...) get it beside them on a short line, and are
-  filled solid because hatching would hide their shape.
-- your route is only what connects: a guess that wasn't needed is left out, so "your route: 4" can go
+- states too small to hold a mark (rhode island, delaware...) get it beside them on a short line, and use
+  the same shading with finer lines. (they were solid at first, which looked like a different result.)
+- your route is only what connects: a guess that wasn't needed is left out, so "your route: 4 states" can go
   with "5 guesses".
 - alaska, hawaii and dc are no longer drawn in practice. they were never playable.
 

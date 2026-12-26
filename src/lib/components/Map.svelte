@@ -27,11 +27,10 @@
 		return 'hidden';
 	}
 
-	// Function to get a state's fill. tiny states are solid: hatching would hide their shape
+	// Function to get a state's fill. small states use the same shading with finer lines
 	function fillOf(state: MapState, role: Role): string {
 		if (role === 'missed') return 'none';
-		if (state.mark && role !== 'unplayed') return `var(--map-${role})`;
-		return `url(#hatch-${role})`;
+		return `url(#hatch-${role}${state.mark ? '-fine' : ''})`;
 	}
 
 	const drawnStates = $derived(
@@ -103,16 +102,18 @@
 				</pattern>
 				<!-- pencil shading, one per kind of state -->
 				{#each hatches as { role, color, angle, width, tint } (role)}
-					<pattern
-						id="hatch-{role}"
-						width="8"
-						height="8"
-						patternUnits="userSpaceOnUse"
-						patternTransform="rotate({angle})"
-					>
-						<rect width="8" height="8" fill={color} fill-opacity={tint} />
-						<path d="M0 4H8" stroke={color} stroke-width={width} stroke-linecap="butt" />
-					</pattern>
+					{#each [{ suffix: '', scale: 1 }, { suffix: '-fine', scale: 0.55 }] as { suffix, scale } (suffix)}
+						<pattern
+							id="hatch-{role}{suffix}"
+							width="8"
+							height="8"
+							patternUnits="userSpaceOnUse"
+							patternTransform="rotate({angle}) scale({scale})"
+						>
+							<rect width="8" height="8" fill={color} fill-opacity={tint} />
+							<path d="M0 4H8" stroke={color} stroke-width={width} stroke-linecap="butt" />
+						</pattern>
+					{/each}
 				{/each}
 			</defs>
 
@@ -189,7 +190,7 @@
 								stroke-width="6.5"
 							/>
 							{#each yourStops as { name, center: [x, y], mark } (name)}
-								{@const size = mark ? 4 : 9}
+								{@const size = mark ? 6 : 9}
 								<path
 									class="stop"
 									d="M{x - size} {y - 5 - size}l{size * 2} {size * 2}m0-{size * 2}l-{size *
@@ -244,7 +245,7 @@
 							stroke-linecap="round"
 						/>
 					</svg>
-					{label}: {route.length - 2}
+					{label}: {route.length - 2} states
 				</li>
 			{/if}
 		{/each}
