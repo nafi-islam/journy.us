@@ -82,9 +82,9 @@ still the first thing to try if hot reload misbehaves.
 - **vite 8**, **typescript 6**, **vitest 4** (unit), **playwright** (browser), **eslint 10**,
   **prettier** (with the svelte + tailwind plugins).
 - **the map is pre-built**: `scripts/build-map.ts` projects `us-atlas` (albers usa, same as v1)
-  with d3-geo once and writes svg paths to `src/lib/map/mapData.ts`. d3 is a dev tool only.
+  with d3-geo once, makes the lines look hand-drawn, and writes svg paths to `src/lib/map/mapData.ts`. d3 is a dev tool only.
 - **canvas-confetti**, **tabler icons** (`@tabler/icons-svelte-runes`), self-hosted fonts via
-  **fontsource** (gloria hallelujah for the logo, abril fatface for headings).
+  **fontsource** (gloria hallelujah for the logo and headings, patrick hand for the game text).
 - **vercel analytics + speed insights** via vercel's plain script snippet in `src/app.html`.
 - **vercel** hosts the site. every page is **prerendered** (`src/routes/+layout.ts`), so it is
   served as static files from the cdn; the game runs in the browser.
@@ -107,7 +107,7 @@ src/
   lib/
     engine/             the game logic, plain typescript (no svelte). each file has a .test.ts
       statesGraph.ts      adjacency list of the 48 states
-      search.ts           bfs: findShortestPath, findAllShortestPaths, countStatesBetween
+      search.ts           bfs: findShortestPath, findAllShortestPaths, findGuessedRoute...
       rules.ts            win / lose rules (evaluateGame), guess guide (getGuessScore)
       game.ts             guess input checks (formatStateName, checkGuess)
       practice.ts         random practice puzzles (getRandomStatePair)
@@ -117,13 +117,14 @@ src/
       storage.ts          localStorage (journyStats, journyDailyStats, version)
     game.svelte.ts      the ui's game state (runes): puzzle, guesses, mode, open dialog.
                         calls the engine; replaces v1's stores + Prompt/GameStatus logic
-    map/mapData.ts      generated svg paths + centroids for every state (npm run map)
+    map/mapData.ts      generated hand-drawn svg paths + centers for every state (npm run map)
+    map/routes.ts       turns a route into a smooth line for the map
     theme.ts            light / dark mode (keeps skeleton v2's localStorage keys)
     toaster.ts          app-wide toasts
     confetti.ts         the win confetti
     components/
       Prompt.svelte         "your journy today is... to go from x to y"
-      Map.svelte            the map (daily: only start / target / guesses; practice: all)
+      Map.svelte            the notebook map, fog of war and the end-of-game route drawing
       GuessInput.svelte     autocomplete (Combobox) + guess / practice / play again button
       Guesses.svelte        guess chips with 🟩🟧🟥
       Modal.svelte          shared dialog frame (skeleton Dialog)
@@ -328,6 +329,10 @@ these follow the history of the repo. please keep them.
   other pair (e.g. `fill-surface-300-600`) silently generates nothing. for other combinations
   use an explicit `dark:` variant (`fill-surface-300 dark:fill-surface-400`).
   `src/lib/components/colorPairs.test.ts` fails the build on a bad pair.
+- the map's colors are the `--map-*` pens and papers in `app.css` (light and dark). keep every line at
+  3:1 contrast or better against `--map-paper`; `theme.spec.ts` checks it.
+- the end-of-game drawing lives in `Map.svelte` (css) and `game.svelte.ts` (how long to wait before the
+  result opens). change both together.
 - the map draws two layers: every state's fill first, then every border on top (so shared
   borders are never half covered). keep that order when changing `Map.svelte`.
 
