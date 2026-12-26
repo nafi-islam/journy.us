@@ -52,11 +52,20 @@
 	const yourStops = $derived(
 		mapStates.filter((state) => game.yourRoute?.slice(1, -1).includes(state.name))
 	);
-	const bestDelay = $derived(yourPath ? 1250 : 350);
+	const plan = $derived(game.revealPlan);
+	const yourTiming = $derived(
+		`animation-delay: ${plan.start}ms; animation-duration: ${plan.yourDraw}ms`
+	);
 
 	// the daily draws each new state (practice shows the whole map at once)
 	const drawClass = $derived(game.practiceMode ? '' : 'animate-draw');
 	const shadeClass = $derived(game.practiceMode ? '' : 'animate-shade');
+
+	// on small screens the map can be scrolled away when the last guess is made: bring it back
+	let frame: HTMLElement;
+	$effect(() => {
+		if (game.revealing) frame.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+	});
 
 	// Function to skip the route drawing with a tap or a key. buttons and links still do their own job
 	function skip(event: Event) {
@@ -73,8 +82,9 @@
 
 <!-- Render the map -->
 <div
+	bind:this={frame}
 	data-testid="map-frame"
-	class="relative flex aspect-[8/5] w-full max-w-xl items-center justify-center overflow-hidden rounded-sm border"
+	class="relative flex aspect-[8/5] w-full max-w-xl scroll-mt-16 items-center justify-center overflow-hidden rounded-sm border"
 	style="background: var(--map-paper); border-color: var(--map-fog)"
 >
 	{#if game.isLoading}
@@ -156,7 +166,7 @@
 						<mask id="best-route" maskUnits="userSpaceOnUse" width={MAP_WIDTH} height={MAP_HEIGHT}>
 							<path
 								class="route"
-								style="animation-delay: {bestDelay}ms"
+								style="animation-delay: {plan.bestDelay}ms; animation-duration: {plan.bestDraw}ms"
 								d={bestPath}
 								pathLength="1"
 								stroke="#fff"
@@ -177,6 +187,7 @@
 						<g data-testid="your-route">
 							<path
 								class="route"
+								style={yourTiming}
 								d={yourPath}
 								pathLength="1"
 								stroke="var(--map-paper)"
@@ -184,6 +195,7 @@
 							/>
 							<path
 								class="route"
+								style={yourTiming}
 								d={yourPath}
 								pathLength="1"
 								stroke="var(--map-yours)"
@@ -193,6 +205,7 @@
 								{@const size = mark ? 6 : 9}
 								<path
 									class="stop"
+									style="animation-delay: {plan.start + plan.yourDraw - 100}ms"
 									d="M{x - size} {y - 5 - size}l{size * 2} {size * 2}m0-{size * 2}l-{size *
 										2} {size * 2}"
 									stroke="var(--map-yours)"
@@ -253,13 +266,13 @@
 {/if}
 
 <style>
-	/* the end-of-game drawing. game.svelte.ts waits for it before the result opens */
+	/* the end-of-game drawing. planReveal (map/routes.ts) decides how long each part takes */
 	.revealing .route {
 		stroke-dasharray: 1;
-		animation: draw-route 850ms ease-in-out 350ms both;
+		animation: draw-route 850ms ease-in-out both; /* the real times come from planReveal */
 	}
 	.revealing .stop {
-		animation: show-stop 200ms ease-out 1100ms both;
+		animation: show-stop 200ms ease-out both;
 	}
 	@keyframes draw-route {
 		from {

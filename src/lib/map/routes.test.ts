@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { statesGraph } from '../engine/statesGraph';
 import { MAP_HEIGHT, MAP_WIDTH, mapStates } from './mapData';
-import { routePath } from './routes';
+import { planReveal, routePath } from './routes';
 
 // Function to list the points of an svg path
 function points(path: string): string[] {
@@ -47,5 +47,25 @@ describe('routePath', () => {
 		expect(routePath([])).toBe('');
 		expect(routePath(['Iowa'])).toBe('');
 		expect(routePath(['Narnia', 'Iowa'])).toBe('');
+	});
+});
+
+describe('planReveal', () => {
+	const short = ['Rhode Island', 'Connecticut', 'New York', 'Pennsylvania', 'Delaware'];
+	const long = ['Washington', 'Idaho', 'Wyoming', 'Nebraska', 'Missouri', 'Tennessee', 'Georgia'];
+
+	it('draws a long route for longer than a short one', () => {
+		expect(planReveal(long, null).yourDraw).toBeGreaterThan(planReveal(short, null).yourDraw);
+	});
+
+	it('starts the best route after yours is finished', () => {
+		const plan = planReveal(long, short);
+		expect(plan.bestDelay).toBeGreaterThan(plan.start + plan.yourDraw);
+		expect(plan.total).toBeGreaterThan(plan.bestDelay + plan.bestDraw);
+	});
+
+	it('never takes more than 2.5 seconds, even for the longest routes', () => {
+		expect(planReveal([...long, 'Florida'], long).total).toBeLessThanOrEqual(2500);
+		expect(planReveal(null, long).total).toBeLessThanOrEqual(2500);
 	});
 });

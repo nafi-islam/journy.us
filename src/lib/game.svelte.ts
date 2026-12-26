@@ -16,21 +16,24 @@ import {
 	saveDailyProgress
 } from './engine/storage.ts';
 import { celebrate } from './confetti.ts';
+import { planReveal } from './map/routes.ts';
 
-export type DialogName = 'stats' | 'settings' | 'help' | 'practice-result' | null;
+export type DialogName = 'postcard' | 'stats' | 'settings' | 'help' | 'practice-result' | null;
 
 // v1 showed "finding your journy..." for a moment on first load
 const FIRST_LOAD_DELAY = 800;
 // v1 opened the result modal shortly after the last guess (still used when nothing is animated)
 const RESULT_DELAY = 500;
-// the routes are drawn on the map first: one route, or yours and then the best one.
-// keep in sync with the animations in Map.svelte
-const REVEAL_ONE_ROUTE = 1500;
-const REVEAL_TWO_ROUTES = 2400;
 
 // Function to check if the player asked their device for less motion
 function prefersReducedMotion(): boolean {
 	return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+// Function to put a phone's on-screen keyboard away, so it doesn't cover the drawing
+function hideTouchKeyboard() {
+	if (!window.matchMedia('(pointer: coarse)').matches) return;
+	(document.activeElement as HTMLElement | null)?.blur();
 }
 
 class JournyGame {
@@ -50,7 +53,7 @@ class JournyGame {
 	showPractice = $state(false);
 	showPlayAgain = $state(false);
 
-	// which dialog is open (stats, settings, help or the practice result)
+	// which dialog is open (the daily postcard, stats, settings, help or the practice result)
 	dialog = $state<DialogName>(null);
 
 	// bumped whenever a daily result is saved, so the stats dialog re-reads localStorage
@@ -76,6 +79,9 @@ class JournyGame {
 		const best = this.status.shortestPath;
 		return this.yourRoute?.length === best.length ? null : best;
 	});
+
+	// how long each part of the drawing takes (the map and the result dialog both follow this)
+	revealPlan = $derived(planReveal(this.yourRoute, this.bestRoute));
 
 	// the routes are being drawn right now (a tap or a key skips to the result)
 	revealing = $state(false);
@@ -240,7 +246,7 @@ class JournyGame {
 		}
 
 		// decide which result to show now, not when the timer fires
-		const resultDialog: DialogName = this.practiceMode ? 'practice-result' : 'stats';
+		const resultDialog: DialogName = this.practiceMode ? 'practice-result' : 'postcard';
 		const dailyDate = this.daily?.dateKey;
 		const won = isWin(this.status.status);
 		this.cancelPendingResult();
@@ -250,12 +256,13 @@ class JournyGame {
 			if (won) celebrate();
 			this.dialog = resultDialog;
 			// only a result that was really shown counts as seen (no replay after a reload)
-			if (resultDialog === 'stats' && dailyDate) markDailyResultSeen(dailyDate);
+			if (resultDialog === 'postcard' && dailyDate) markDailyResultSeen(dailyDate);
 		};
 
 		this.revealing = reveal && !prefersReducedMotion();
-		const revealTime = this.yourRoute && this.bestRoute ? REVEAL_TWO_ROUTES : REVEAL_ONE_ROUTE;
-		this.resultTimer = setTimeout(this.showResult, this.revealing ? revealTime : RESULT_DELAY);
+		if (this.revealing) hideTouchKeyboard();
+		const delay = this.revealing ? this.revealPlan.total : RESULT_DELAY;
+		this.resultTimer = setTimeout(this.showResult, delay);
 	}
 
 	// Function to skip the rest of the drawing and show the result now

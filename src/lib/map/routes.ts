@@ -32,3 +32,28 @@ export function routePath(states: string[], shift = 0): string {
 	}
 	return path;
 }
+
+// Function to decide how long a route takes to draw, in ms. a long route takes longer than a short
+// one, so the pencil always moves at a natural speed (never a crawl, never a blur)
+function drawTime(states: string[]): number {
+	const points = states.map((state) => centers.get(state)).filter((p) => p !== undefined);
+	let length = 0;
+	for (let i = 1; i < points.length; i++) {
+		length += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+	}
+	return Math.round(Math.min(900, 400 + length * 0.75));
+}
+
+// Function to plan the end-of-game drawing (all in ms). Map.svelte draws with these times and
+// game.svelte.ts waits for `total` before the result opens. it never takes more than 2.5s
+export function planReveal(yourRoute: string[] | null, bestRoute: string[] | null) {
+	const start = 350; // the last guess gets shaded in first
+	const pause = 100;
+	const look = 450; // time to look at the finished map
+	const yourDraw = yourRoute ? drawTime(yourRoute) : 0;
+	const bestDelay = yourRoute ? start + yourDraw + pause : start;
+	// the second line is drawn a bit faster: it's an extra, the player already waited once
+	const bestDraw = bestRoute ? Math.round(drawTime(bestRoute) * (yourRoute ? 0.75 : 1)) : 0;
+	const total = (bestRoute ? bestDelay + bestDraw : start + yourDraw) + look;
+	return { start, yourDraw, bestDelay, bestDraw, total };
+}

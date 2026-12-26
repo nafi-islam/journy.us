@@ -1,34 +1,42 @@
 <script lang="ts">
-	// practice result: your route vs the shortest route
+	// practice result: the same postcard as the daily, with "play again" as the main button
+	import IconMailbox from '@tabler/icons-svelte-runes/icons/mailbox';
 	import Modal from './Modal.svelte';
+	import Postcard from './Postcard.svelte';
 	import { game } from '#lib/game.svelte.ts';
+	import { pickPracticeFact } from '#lib/facts/pickFact.ts';
 
-	const title = $derived.by(() => {
-		if (game.status.status === 'win') return '🎉 Congratulations! You won in the shortest path!';
-		if (game.status.status === 'sub-win') return '✨ You won, but there was a shorter path!';
-		return '❌ Game Over';
-	});
+	// the dialog fades out after "play again", when the next puzzle has already started
+	const finished = $derived(game.practiceMode && game.status.shortestPath.length > 0);
 
-	const guessedRoute = $derived(
-		game.guessedStates.length > 0 ? game.guessedStates.join(' ➡️ ') : 'No route guessed'
-	);
-	const idealRoute = $derived(game.status.shortestPath.join(' ➡️ ') || 'N/A');
+	// Function to close the postcard and start the next puzzle
+	function playAgain() {
+		game.closeDialog();
+		game.setPracticeMode();
+	}
 </script>
 
-<Modal name="practice-result" {title}>
-	<!-- Routes Content -->
-	<div class="space-y-3">
-		<div>
-			<p class="font-semibold">Your Route:</p>
-			<p class="rounded-base bg-surface-100-900 p-3 font-semibold text-primary-600-400">
-				{game.start} ➡️ {guessedRoute} ➡️ {game.target}
-			</p>
+<Modal name="practice-result" title="Practice">
+	{#snippet icon()}
+		<IconMailbox class="size-6 text-primary-500" />
+	{/snippet}
+
+	{#if finished}
+		<Postcard
+			won={game.yourRoute !== null}
+			start={game.start}
+			target={game.target}
+			guessCount={game.guessedStates.length}
+			yourRoute={game.yourRoute}
+			bestRoute={game.status.shortestPath}
+			stamp="practice"
+			factPick={pickPracticeFact(game.status.shortestPath, game.guessedStates)}
+		/>
+
+		<div class="flex justify-center">
+			<button type="button" class="btn preset-filled-primary-500 shadow-md" onclick={playAgain}>
+				Play Again
+			</button>
 		</div>
-		<div>
-			<p class="font-semibold">Shortest Route:</p>
-			<p class="rounded-base bg-surface-100-900 p-3 font-semibold text-secondary-700-300">
-				{idealRoute}
-			</p>
-		</div>
-	</div>
+	{/if}
 </Modal>
