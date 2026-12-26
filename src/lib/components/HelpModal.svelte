@@ -9,6 +9,11 @@
 	// patch = fixes. keep in sync with "version" in package.json (shown in the header)
 	const patchNotes = [
 		{
+			version: 'v2.0.3',
+			date: 'december 26th, 2026',
+			description: 'security updates for the tools journy is built with'
+		},
+		{
 			version: 'v2.0.2',
 			date: 'december 26th, 2026',
 			description:
