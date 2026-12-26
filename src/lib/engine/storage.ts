@@ -21,9 +21,10 @@ export interface DailyProgress {
 }
 
 // Function to read a json value from localStorage without ever throwing
+// (even touching localStorage throws when the browser blocks storage, so it's inside the try)
 function readJson<T>(key: string, fallback: T): T {
-	if (typeof localStorage === 'undefined') return fallback;
 	try {
+		if (typeof localStorage === 'undefined') return fallback;
 		const raw = localStorage.getItem(key);
 		return raw ? JSON.parse(raw) : fallback;
 	} catch (err) {
@@ -32,10 +33,20 @@ function readJson<T>(key: string, fallback: T): T {
 	}
 }
 
+// Function to read a { [date]: ... } record. anything else (damaged data) starts fresh, and so do
+// single days that aren't objects
+function readRecord<T>(key: string): Record<string, T> {
+	const value = readJson<unknown>(key, {});
+	if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+	return Object.fromEntries(
+		Object.entries(value).filter(([, day]) => typeof day === 'object' && day !== null)
+	) as Record<string, T>;
+}
+
 // Function to write a json value to localStorage without ever throwing
 function writeJson(key: string, value: unknown) {
-	if (typeof localStorage === 'undefined') return;
 	try {
+		if (typeof localStorage === 'undefined') return;
 		localStorage.setItem(key, JSON.stringify(value));
 	} catch (err) {
 		console.error(`Failed to save ${key}:`, err);
@@ -51,7 +62,7 @@ export function ensureStorageVersion() {
 
 // Function to load the finished dailies
 export function loadStats(): StatsHistory {
-	return readJson<StatsHistory>(STORAGE_KEY, {});
+	return readRecord<StatsHistory[string]>(STORAGE_KEY);
 }
 
 // Function to save the finished dailies
@@ -68,7 +79,7 @@ export function recordDailyResult(dateKey: string, result: DailyResult) {
 
 // Function to load today's daily progress, cleaning up older days (as v1 did)
 export function loadDailyProgress(todayKey: string): DailyProgress | null {
-	const progress = readJson<Record<string, DailyProgress>>(DAILY_PROGRESS_KEY, {});
+	const progress = readRecord<DailyProgress>(DAILY_PROGRESS_KEY);
 
 	// Clean up old progress
 	let changed = false;
@@ -85,14 +96,14 @@ export function loadDailyProgress(todayKey: string): DailyProgress | null {
 
 // Function to save today's daily progress (keeps v2 fields already saved for today)
 export function saveDailyProgress(todayKey: string, update: DailyProgress) {
-	const progress = readJson<Record<string, DailyProgress>>(DAILY_PROGRESS_KEY, {});
+	const progress = readRecord<DailyProgress>(DAILY_PROGRESS_KEY);
 	progress[todayKey] = { ...progress[todayKey], ...update };
 	writeJson(DAILY_PROGRESS_KEY, progress);
 }
 
 // Function to remember that today's result modal was shown
 export function markDailyResultSeen(todayKey: string) {
-	const progress = readJson<Record<string, DailyProgress>>(DAILY_PROGRESS_KEY, {});
+	const progress = readRecord<DailyProgress>(DAILY_PROGRESS_KEY);
 	if (!progress[todayKey]) return;
 	progress[todayKey].resultSeen = true;
 	writeJson(DAILY_PROGRESS_KEY, progress);

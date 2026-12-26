@@ -32,7 +32,8 @@ npm run check      # svelte-check (types)
 npm run lint       # prettier + eslint
 npm run format     # prettier --write
 npm run test:unit  # vitest (engine / logic tests)
-npm run test:e2e   # playwright (browser flows, uses your installed google chrome)
+npm run test:e2e   # playwright (browser flows in chrome, webkit and firefox)
+npm run test:e2e -- --project=chrome daily   # one browser, one file
 npm test           # unit tests, then e2e
 npm run puzzles -- --from 2026-11-01 --days 30   # preview upcoming dailies
 npm run map        # rebuild src/lib/map/mapData.ts (only if the projection / data changes)
@@ -45,14 +46,19 @@ still the first thing to try if hot reload misbehaves.
 ## testing
 
 - **unit tests (vitest)** live next to the code as `src/**/*.test.ts`. they cover the graph,
-  bfs, scoring, win / lose rules and the v1 daily json. run `npm run test:unit`.
+  bfs, scoring, win / lose rules, the daily generator and saved data. run `npm run test:unit`.
 - **browser tests (playwright)** live in `tests/e2e/`. they build the app, serve it with
-  `vite preview` on port 4173 and drive your installed google chrome. run `npm run test:e2e`.
-  - the clock is frozen on **2026-10-11** (utc), whose daily is utah → tennessee
+  `vite preview` on port 4173 and run in your installed google chrome, webkit (safari's engine)
+  and firefox. one-time setup: `npx playwright install webkit firefox`.
+  - the clock starts on **2027-01-23** (challenge #657), whose daily is utah → tennessee
     (optimal 3: wyoming, nebraska, missouri). see `tests/e2e/helpers.ts`.
   - tests find elements by accessible names and `data-testid`s (`guess-chip`, `main-button`,
     `map`, `dialog-backdrop`, `stat-*`, `game-mode-switch`, `color-mode-switch`). skeleton 5
     keeps closed dialogs in the page (hidden), so assert inside `openDialog(page)`.
+  - `unhappy.spec.ts` holds the things that go wrong (bad input, blocked or damaged storage, no
+    clipboard, offline, midnight). every new feature adds its own happy and unhappy paths.
+  - safari and firefox don't let a page read the clipboard: use `captureClipboard(page)` and
+    `readCopied(page)`.
   - `daily.spec.ts` pins the exact v1 localStorage shapes. don't loosen it.
   - `layout.spec.ts` opens every screen on 320px and 375px phones and fails if any text is cut
     off or the page scrolls sideways. add new screens / dialogs to it.
@@ -60,8 +66,7 @@ still the first thing to try if hot reload misbehaves.
     result dialog opens ~500ms after the last guess, so never press escape blindly.
 - **known bugs** are written as the correct behavior and marked as expected failures
   (`it.fails` in vitest, `test.fail` in playwright). when you fix one, remove the marker so it
-  becomes a normal test. to see why the e2e ones fail today:
-  `SHOW_V1_BUGS=1 npx playwright test bugs`.
+  becomes a normal test. there are none right now.
 - **deploy gate**: `vercel.json` runs `npm run test:unit && npm run build`, so a failing unit
   test blocks a vercel deploy (there is no github actions ci).
 
@@ -106,8 +111,7 @@ src/
       rules.ts            win / lose rules (evaluateGame), guess guide (getGuessScore)
       game.ts             guess input checks (formatStateName, checkGuess)
       practice.ts         random practice puzzles (getRandomStatePair)
-      daily.ts            today's daily: SWITCH_DATE, legacy lookup, seeded generator
-      legacy.ts           v1 daily json types + the v1 graph those puzzles use
+      daily.ts            today's daily (seeded generator)
       dates.ts            date keys, day math, challenge numbers
       stats.ts            played / win % / streaks / distribution (computeStats)
       storage.ts          localStorage (journyStats, journyDailyStats, version)
@@ -126,15 +130,14 @@ src/
       Modals.svelte         all modals, loaded lazily after the first paint
       DailyChallengeModal.svelte  stats, today's result, share
       PracticeModal.svelte  your route vs shortest route
+      About.svelte          how to play + questions below the game (the text search engines read)
       HelpModal / SettingsModal / Footer
-static/
-  validChallenges.json  v1 daily puzzles (used until SWITCH_DATE, then deleted)
-generateValidChallenges/  v1's standalone generator for the json (deleted after SWITCH_DATE)
+static/                 icons, link-preview.png (shared links), robots.txt, sitemap.xml
 scripts/
   puzzles.ts            prints upcoming daily puzzles (npm run puzzles)
   build-map.ts          builds src/lib/map/mapData.ts (npm run map)
 tests/e2e/              playwright browser tests (helpers.ts + *.spec.ts)
-playwright.config.ts    e2e config (builds, previews on :4173, uses google chrome)
+playwright.config.ts    e2e config (builds, previews on :4173, three browsers)
 vercel.json             deploy gate: unit tests run before the build
 ```
 
@@ -150,12 +153,8 @@ share a **land boundary line**:
 - **four corners**: states meeting at a single point do not count. v1 had arizona ↔ colorado
   but not utah ↔ new mexico; v2 removed arizona ↔ colorado so the rule is consistent (105
   borders).
-- **legacy puzzles keep the v1 graph**: the daily puzzles in `validChallenges.json` were
-  generated when arizona ↔ colorado was a border (79 upcoming days route through it), so
-  `engine/legacy.ts` exports `legacyStatesGraph` (current graph + that border) and those days
-  are played on it. every engine function takes an optional `graph` argument for this, and
-  the svelte side keeps the current puzzle's graph in the `puzzleGraph` store. practice (and,
-  from m2, generated dailies) use the current graph.
+- every engine function takes an optional `graph` argument, so a puzzle can be played on a
+  different map (e.g. one region). `game.graph` holds the current one.
 
 every edge must be listed in both directions. the graph must stay connected (tests check both).
 
@@ -190,18 +189,12 @@ result as `game.status` (a `$derived` rune) for the svelte components.
 
 challenge #1 is **2025-04-07**. every daily has 3–5 states in between.
 
-- **before `SWITCH_DATE`** (legacy): the puzzle comes from `static/validChallenges.json`
-  (generated by v1's `generateValidChallenges/`), keyed by the **utc** date, played on the
-  v1 graph.
-- **from `SWITCH_DATE`** (generated): the puzzle is computed from the date in the browser,
-  keyed by the player's **local** date. no download, never runs out.
-- `SWITCH_DATE` is **`2026-11-01`** (challenge #574, the v2 cutover). it can never be later than
-  `2030-04-06` (the day after the json ends; a test checks there is no gap). moving it never
-  changes which puzzle a date gets. once it has passed, delete `static/validChallenges.json`,
-  `generateValidChallenges/` and the legacy branch of `engine/daily.ts` / `engine/legacy.ts`.
-- `getTodayKey()` = local date once it reaches the switch, otherwise utc. on switch night
-  (behind utc) players get the switch-day puzzle from utc midnight until their local midnight,
-  so no puzzle ever changes mid-day.
+- the puzzle is computed from the player's **local** date in the browser. no download, and it never
+  runs out.
+- days before **2026-11-01** (challenge #574) came from v1's puzzle file, on a map where
+  arizona–colorado was a border. the generator gives different puzzles for those days. the file
+  was removed after the switch; a future archive can get it back from the `v2.0.1` tag
+  (`static/validChallenges.json`).
 
 how the generator picks a puzzle (deterministic: same date → same puzzle, forever):
 
@@ -251,7 +244,7 @@ guess count (1–8).
 
 ---
 
-## v2 refactor (in progress on `refactor/journy-v2`)
+## v2 refactor (released: v2.0.0 on 2026-10-16)
 
 goal: a **refactor and sophisticated redesign, not a rewrite**. keep journy's soul (daily,
 wordle-esque, vintage road-trip look, lowercase voice, fog-of-war daily map, emoji share,
@@ -275,12 +268,7 @@ confetti). **keep v1's code and logic wherever possible.**
   (local): performance 94, accessibility 100, seo 100 (live v1: 84 / 89 / 90).
 - **m4 — release**: preview deploy, real-device testing, v1 save import check, switch date.
 
-### feature track (after v2.0)
-
-f1 road-atlas map (hand-drawn style, fog of war, route reveal animation, android haptics) ·
-f2 postcard result screen with a sourced state fact · f3 opt-in hints (warmer / colder, then
-compass) · f4 practice by census region · f5 twist daily (avoid a state / pass through a
-state).
+> since then: the v1 puzzle file, its generator and `engine/legacy.ts` were deleted in v2.0.2.
 
 ### decisions (and why)
 
@@ -290,7 +278,7 @@ state).
 | keep skeleton (v2 → v5)                                    | owner preference; skeleton 5 supports svelte 5 + tailwind 4, has every component journy uses and still ships the vintage theme                   |
 | prerender the site (static)                                | v1 runs a serverless function on every visit to render html that has no puzzle in it. static is faster, free and has no node runtime to maintain |
 | daily derived from the date                                | never expires, one copy of the graph / bfs, no public answer-key file, enables a future archive                                                  |
-| local-midnight rollover                                    | v1 rolled at utc midnight (evening in the us). applies from `SWITCH_DATE`                                                                        |
+| local-midnight rollover                                    | v1 rolled at utc midnight (evening in the us). applies from 2026-11-01                                                                           |
 | storage: keep v1 keys and shapes, only add optional fields | no migration step for returning players, and rollback to v1 keeps working (safer than a new key + import, which was the first plan)              |
 | hints opt-in per puzzle, 💡 marker in share                | keeps the default daily pure and shares honest                                                                                                   |
 | regions = u.s. census bureau regions                       | official, covers all 48 states exactly once                                                                                                      |
@@ -313,6 +301,12 @@ each one is now a regression test.
   popped up a practice result for a game not played yet. the pending result is now cancelled
   when a new puzzle starts, and only a result that was really shown counts as seen.
 - nitpicks: NaN win rate for new players, the result modal replaying on reload.
+
+found while testing v2.0.2:
+
+- **bug 12**: the game crashed when the browser blocked storage, and saved data that was valid json
+  but not a record (`null`, a list) crashed it or silently stopped results from being saved.
+- **bug 13**: share said "copied!" even when the browser refused to copy, and stayed stuck on it.
 
 ### future notes
 
@@ -350,7 +344,8 @@ these follow the history of the repo. please keep them.
   `npm install --package-lock-only`, it once wrote an inconsistent lock that broke `npm ci`),
   add a line to `patchNotes` in `HelpModal.svelte`, and tag the merge commit (`git tag v2.1.0`).
   history: v1.0.0 (2025-03-03), v1.1.0 daily challenge (2025-04-07), v2.0.0 refactor
-  (2026-10-16), v2.0.1 iphone status bar + settings fixes (2026-10-16).
+  (2026-10-16), v2.0.1 iphone status bar + settings fixes (2026-10-16),
+  v2.0.2 storage + share fixes and search basics (2026-12-26).
 
 ### code
 

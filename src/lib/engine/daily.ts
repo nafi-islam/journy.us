@@ -1,23 +1,10 @@
 // the daily puzzle
-// before SWITCH_DATE the daily comes from the v1 json (legacy.ts) and rolls over at utc midnight.
-// from SWITCH_DATE it is generated from the date and rolls over at the player's local midnight.
+// generated from the date, so it never runs out, and it rolls over at the player's local midnight
 // see CLAUDE.md "daily puzzle" for how the generator works
 
-import { statesGraph, type StatesGraph } from './statesGraph';
+import { statesGraph } from './statesGraph';
 import { countStatesBetween, findShortestPath } from './search';
-import { legacyStatesGraph, type LegacyChallenges } from './legacy';
-import {
-	CHALLENGE_START_DATE,
-	daysBetween,
-	getChallengeNumber,
-	localDateKey,
-	utcDateKey
-} from './dates';
-
-// the first day that is generated instead of read from the v1 json (the v2 cutover).
-// the json covers every day up to 2030-04-05, so this can never be later than 2030-04-06.
-// changing it never changes which puzzle a date gets, only where the puzzle comes from
-export const SWITCH_DATE = '2026-11-01';
+import { CHALLENGE_START_DATE, daysBetween, getChallengeNumber, localDateKey } from './dates';
 
 // daily puzzles have 3 to 5 states in between (same as v1)
 export const MIN_STATES_BETWEEN = 3;
@@ -35,26 +22,11 @@ export interface DailyPuzzle {
 	start: string;
 	target: string;
 	shortestPath: string[];
-	graph: StatesGraph;
-	source: 'legacy' | 'generated';
 }
 
-// Function to get today's daily date key
-// before the switch: utc date (v1). after: the player's local date. on the evening before the
-// switch (behind utc) the utc date is already the switch day, so nobody's puzzle changes mid-day
-export function getTodayKey(now: Date = new Date(), switchDate: string = SWITCH_DATE): string {
-	const local = localDateKey(now);
-	return local >= switchDate ? local : utcDateKey(now);
-}
-
-// Function to check if a date still uses the v1 json
-export function isLegacyDate(dateKey: string, switchDate: string = SWITCH_DATE): boolean {
-	return dateKey < switchDate;
-}
-
-// Function to get the graph a date's daily is played on
-export function getDailyGraph(dateKey: string, switchDate: string = SWITCH_DATE): StatesGraph {
-	return isLegacyDate(dateKey, switchDate) ? legacyStatesGraph : statesGraph;
+// Function to get today's daily date key (the player's local date)
+export function getTodayKey(now: Date = new Date()): string {
+	return localDateKey(now);
 }
 
 // Function to turn text into a 32-bit number (fnv-1a hash), used to seed the generator
@@ -157,24 +129,6 @@ export function getGeneratedPuzzle(dateKey: string): DailyPuzzle {
 		challengeNumber: getChallengeNumber(dateKey),
 		start,
 		target,
-		shortestPath: findShortestPath(start, target, statesGraph)!,
-		graph: statesGraph,
-		source: 'generated'
-	};
-}
-
-// Function to read a date's daily from the v1 json
-export function getLegacyPuzzle(dateKey: string, challenges: LegacyChallenges): DailyPuzzle | null {
-	const challenge = challenges[dateKey];
-	if (!challenge) return null;
-
-	return {
-		dateKey,
-		challengeNumber: getChallengeNumber(dateKey),
-		start: challenge.dailyStartState,
-		target: challenge.dailyTargetState,
-		shortestPath: challenge.shortestPath,
-		graph: legacyStatesGraph,
-		source: 'legacy'
+		shortestPath: findShortestPath(start, target, statesGraph)!
 	};
 }

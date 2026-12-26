@@ -4,10 +4,11 @@
 	import IconCopy from '@tabler/icons-svelte-runes/icons/copy';
 	import Modal from './Modal.svelte';
 	import { game } from '#lib/game.svelte.ts';
+	import { toaster } from '#lib/toaster.ts';
 	import { findAllShortestPaths } from '#lib/engine/search.ts';
 	import { getGuessScore } from '#lib/engine/rules.ts';
 	import { getChallengeNumber } from '#lib/engine/dates.ts';
-	import { getDailyGraph, getTodayKey } from '#lib/engine/daily.ts';
+	import { getTodayKey } from '#lib/engine/daily.ts';
 	import { computeStats } from '#lib/engine/stats.ts';
 	import { loadDailyProgress, loadStats } from '#lib/engine/storage.ts';
 
@@ -32,26 +33,24 @@
 		{ label: 'Max Streak', value: `${aggregateStats.maxStreak}` }
 	]);
 
-	let copying = $state(false);
+	let copied = $state(false);
 
 	// Function to copy the share message (v1 format) with the saved daily guesses
-	function copyShareMessage() {
-		if (copying || !statsForToday) return;
-		copying = true;
+	async function copyShareMessage() {
+		if (copied || !statsForToday) return;
 
 		const guessesUsed = statsForToday.guessCount;
 		const totalGuesses = statsForToday.shortestPathLength + 3;
 
 		// share the saved daily guesses, not the board on screen (v1 bug 10)
 		const guessesToShare = loadDailyProgress(today)?.guessedStates ?? [];
-		const dailyGraph = getDailyGraph(today);
 		const start = game.daily?.start ?? '';
 		const target = game.daily?.target ?? '';
-		const allPaths = findAllShortestPaths(start, target, dailyGraph);
+		const allPaths = findAllShortestPaths(start, target);
 
 		const icons = guessesToShare
 			.map((guess) => {
-				const score = getGuessScore(guess, allPaths, dailyGraph);
+				const score = getGuessScore(guess, allPaths);
 				if (score === 'green') return '🟩';
 				if (score === 'orange') return '🟧';
 				return '🟥';
@@ -60,11 +59,17 @@
 
 		const message = `journy #${challengeNumber} ${guessesUsed}/${totalGuesses}\n${icons}\nhttps://www.journy.us/`;
 
-		navigator.clipboard.writeText(message).then(() => {
-			setTimeout(() => {
-				copying = false;
-			}, 2000); // wait 2s before re-enabling
-		});
+		// the browser can refuse to copy, so only say "copied" once it really is
+		try {
+			await navigator.clipboard.writeText(message);
+		} catch (err) {
+			console.error('Failed to copy the result:', err);
+			toaster.error({ title: "🚨 couldn't copy your result", duration: 3000 });
+			return;
+		}
+
+		copied = true;
+		setTimeout(() => (copied = false), 2000); // wait 2s before re-enabling
 	}
 
 	// Function to leave the stats and start practicing
@@ -159,10 +164,10 @@
 				type="button"
 				class="btn preset-filled-primary-500 shadow-md"
 				onclick={copyShareMessage}
-				disabled={copying}
+				disabled={copied}
 			>
 				<IconCopy class="size-4" />
-				<span>{copying ? 'Copied!' : 'Share'}</span>
+				<span>{copied ? 'Copied!' : 'Share'}</span>
 			</button>
 		</div>
 	{/if}

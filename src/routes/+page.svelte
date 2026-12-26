@@ -4,6 +4,7 @@
 	import Map from '#lib/components/Map.svelte';
 	import GuessInput from '#lib/components/GuessInput.svelte';
 	import Guesses from '#lib/components/Guesses.svelte';
+	import About from '#lib/components/About.svelte';
 	import { game } from '#lib/game.svelte.ts';
 
 	// the game only runs in the browser (the page itself is prerendered)
@@ -25,3 +26,6 @@
 	<!-- Guesses -->
 	<Guesses />
 </div>
+
+<!-- What journy is and how to play -->
+<About />

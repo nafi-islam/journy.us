@@ -26,6 +26,26 @@
 			})();
 		</script>
 
+		<!-- tells search engines this is a free browser game -->
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@type": ["VideoGame", "WebApplication"],
+				"name": "journy",
+				"url": "https://www.journy.us/",
+				"image": "https://www.journy.us/link-preview.png",
+				"description": "A daily US geography game: connect two states on the map in as few guesses as possible.",
+				"applicationCategory": "GameApplication",
+				"genre": ["Puzzle", "Geography", "Educational"],
+				"operatingSystem": "Any",
+				"gamePlatform": "Web browser",
+				"playMode": "SinglePlayer",
+				"inLanguage": "en",
+				"isAccessibleForFree": true,
+				"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+			}
+		</script>
+
 		<!-- vercel web analytics + speed insights (the scripts only exist on vercel deployments) -->
 		<script>
 			window.va =

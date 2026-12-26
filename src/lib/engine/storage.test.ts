@@ -106,4 +106,38 @@ describe('bad data', () => {
 		expect(loadStats()).toEqual({});
 		expect(loadDailyProgress('2026-10-11')).toBeNull();
 	});
+
+	it.each(['null', '[]', '42', '"text"'])('starts fresh when the saved value is %s', (value) => {
+		localStorage.setItem('journyStats', value);
+		localStorage.setItem('journyDailyStats', value);
+		expect(loadStats()).toEqual({});
+		expect(loadDailyProgress('2026-10-11')).toBeNull();
+
+		// and new results are really saved (an array would silently drop them)
+		recordDailyResult('2026-10-11', V1_STATS['2026-10-11']);
+		expect(loadStats()).toEqual({ '2026-10-11': V1_STATS['2026-10-11'] });
+	});
+
+	it('keeps the good days when one day is damaged', () => {
+		localStorage.setItem('journyStats', JSON.stringify({ ...V1_STATS, '2026-10-09': null }));
+		expect(loadStats()).toEqual(V1_STATS);
+	});
+
+	it('never throws when the browser blocks storage', () => {
+		vi.unstubAllGlobals();
+		Object.defineProperty(globalThis, 'localStorage', {
+			configurable: true,
+			get() {
+				throw new Error('blocked');
+			}
+		});
+		try {
+			expect(loadStats()).toEqual({});
+			expect(loadDailyProgress('2026-10-11')).toBeNull();
+			expect(() => ensureStorageVersion()).not.toThrow();
+			expect(() => recordDailyResult('2026-10-11', V1_STATS['2026-10-11'])).not.toThrow();
+		} finally {
+			delete (globalThis as { localStorage?: unknown }).localStorage;
+		}
+	});
 });
