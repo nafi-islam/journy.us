@@ -39,7 +39,7 @@ Make sure you have the following installed:
 
 - [Node.js](https://nodejs.org/) (v22.17 or later)
 - [npm](https://www.npmjs.com/)
-- [Google Chrome](https://www.google.com/chrome/) (for the browser tests)
+- [Google Chrome](https://www.google.com/chrome/), plus `npx playwright install webkit firefox` (for the browser tests)
 
 ### Clone the Repository
 

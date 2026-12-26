@@ -9,6 +9,12 @@
 	// patch = fixes. keep in sync with "version" in package.json (shown in the header)
 	const patchNotes = [
 		{
+			version: 'v2.0.2',
+			date: 'december 26th, 2026',
+			description:
+				"the game keeps working when saved data is blocked or damaged, share only says copied when it really is, and there's a how to play guide below the game"
+		},
+		{
 			version: 'v2.0.1',
 			date: 'october 16th, 2026',
 			description:
