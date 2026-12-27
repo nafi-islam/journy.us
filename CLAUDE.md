@@ -109,6 +109,8 @@ src/
       statesGraph.ts      adjacency list of the 48 states
       search.ts           bfs: findShortestPath, findAllShortestPaths, findGuessedRoute...
       rules.ts            win / lose rules (evaluateGame), guess guide (getGuessScore)
+      hints.ts            distance, furthest state and fog outlines (spec f3)
+      share.ts            the share text
       game.ts             guess input checks (formatStateName, checkGuess)
       practice.ts         random practice puzzles (getRandomStatePair)
       daily.ts            today's daily (seeded generator)
@@ -128,6 +130,7 @@ src/
       Prompt.svelte         "your journy today is... to go from x to y"
       Map.svelte            the notebook map, fog of war and the end-of-game route drawing
       GuessInput.svelte     autocomplete (Combobox) + guess / practice / play again button
+      Hints.svelte          the 💡 button: how far?, then lift the fog
       Guesses.svelte        guess chips with 🟩🟧🟥
       Modal.svelte          shared dialog frame (skeleton Dialog)
       Modals.svelte         all modals, loaded lazily after the first paint
@@ -228,6 +231,18 @@ journy #553 3/6
 https://www.journy.us/
 ```
 
+with hints, the first line ends with one 💡 per hint (`journy #553 3/6 💡`).
+
+### hints (`engine/hints.ts`)
+
+opt in, at most two per daily and always in this order. they never cost a guess or change the rules or stats.
+
+1. **how far?** every guess shows its borders to the target ("3 away").
+2. **lift the fog** outlines the unnamed neighbors of the player's furthest point: among the start and the
+   guesses connected to it, the state closest to the target (a tie goes to the latest guess).
+
+practice only has the first, without a confirm step, plus an "always show distance" setting.
+
 ### localStorage contract (do not break)
 
 players' stats live here. **rule: keep v1's keys and shapes and only ever add optional
@@ -235,14 +250,16 @@ fields.** then returning players need no migration and a rollback to v1 still re
 everything (verified by running v1 against v2-written storage). all access goes through
 `engine/storage.ts`, which never throws on bad data.
 
-| key                                               | shape                                                                                                                |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `journyStats`                                     | `{ [date]: { won, guessCount, shortestPathLength, isDaily: true } }` — one entry per finished daily                  |
-| `journyDailyStats`                                | `{ [date]: { guessedStates: string[], guessCount, won, resultSeen? } }` — today's daily (older dates pruned on load) |
-| `journyStorageVersion`                            | `2` — added in v2 for future migrations                                                                              |
-| `modeCurrent`, `modeUserPrefers`, `modeOsPrefers` | skeleton v2 light / dark preference (json booleans, `true` = light)                                                  |
+| key                                               | shape                                                                                                                                            |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `journyStats`                                     | `{ [date]: { won, guessCount, shortestPathLength, isDaily: true, hintsUsed? } }` — one entry per finished daily                                  |
+| `journyDailyStats`                                | `{ [date]: { guessedStates: string[], guessCount, won, resultSeen?, hintsUsed?, fogLiftedFrom? } }` — today's daily (older dates pruned on load) |
+| `journyStorageVersion`                            | `2` — added in v2 for future migrations                                                                                                          |
+| `journyPracticeDistance`                          | `true` when practice always shows distances (v3)                                                                                                 |
+| `modeCurrent`, `modeUserPrefers`, `modeOsPrefers` | skeleton v2 light / dark preference (json booleans, `true` = light)                                                                              |
 
-`resultSeen` (v2) = the result modal was shown, so it isn't replayed on reload.
+`resultSeen` (v2) = the result modal was shown, so it isn't replayed on reload. `hintsUsed` and `fogLiftedFrom` (v3) are only
+saved once a hint is used.
 
 stats (`engine/stats.ts`): played = entries, win % = wins / played (0 for new players),
 streak = daily wins on consecutive calendar days (a loss or a skipped day resets it; the

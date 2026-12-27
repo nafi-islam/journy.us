@@ -1,6 +1,6 @@
 # f3: hints
 
-status: approved · size: s · stage 2 · depends on: f1 (fog)
+status: built, owner to check · size: s · stage 2 · depends on: f1 (fog)
 
 ## why
 
@@ -45,7 +45,9 @@ giving the answer (the exception is maine, which has a single neighbor).
 
 - [ ] the outlines stay for the rest of the game but do not move with later guesses
 - [ ] the start, target and guessed states are never re-outlined
-- [ ] screen readers hear the count and direction: "5 states border ohio"
+- [ ] a line under the guess input says the count and the state: "5 unnamed states border ohio". it takes
+      the focus, so screen readers hear it
+- [ ] the outlines go away when the game ends, so they are never confused with the best route's states
 
 **f3-r4 no guess cost.** hints don't use a guess, change win rules, streaks or the distribution.
 
@@ -61,7 +63,8 @@ this needs no explaining and matches the emoji row. with a maximum of two, it ne
 
 **f3-r6 saved.** a reload keeps the hints used and what they showed.
 
-- [ ] optional `hintsUsed` and `fogLiftedFrom` on today's progress, optional `hintsUsed` on the result
+- [ ] optional `hintsUsed` and `fogLiftedFrom` on today's progress, optional `hintsUsed` on the result. a game without
+      hints is saved exactly as before, and damaged values count as not used
 
 ### p1
 
