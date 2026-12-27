@@ -87,6 +87,23 @@ for (const width of [320, 375]) {
 			}
 		});
 
+		test('f3: the hints fit', async ({ page }) => {
+			await openDaily(page);
+			await guess(page, 'North Carolina');
+			await guess(page, 'South Carolina');
+			const hint = page.getByRole('button', { name: 'hint', exact: true });
+			const fits = async () => {
+				await expectNoSidewaysScroll(page);
+				expect(await findOverflow(page.locator('body'))).toEqual([]);
+			};
+			for (let used = 0; used < 2; used++) {
+				await hint.click();
+				await fits();
+				await page.getByRole('button', { name: 'use hint' }).click();
+				await fits();
+			}
+		});
+
 		test('the postcard and the stats dialog fit after a 100% win', async ({ page }) => {
 			await openDaily(page);
 			for (const state of OPTIMAL_GUESSES) await guess(page, state);
