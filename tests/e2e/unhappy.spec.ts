@@ -12,6 +12,7 @@ import {
 	openDaily,
 	openDialog,
 	openHeaderModal,
+	openStatsFromPostcard,
 	readCopied,
 	readStorage,
 	setClock,
@@ -50,11 +51,13 @@ test('losing the daily records a loss and shares every guess', async ({ page }) 
 		await guess(page, state);
 	}
 
-	await expect(openDialog(page).getByText('Better luck next time!')).toBeVisible();
-	await expect(statTile(page, 'Win Rate')).toHaveText('0%');
-	await expect(statTile(page, 'Current Streak')).toHaveText('0');
+	await expect(openDialog(page).getByText('wish you were here')).toBeVisible();
 	await openDialog(page).getByRole('button', { name: 'Share' }).click();
 	await expect.poll(() => readCopied(page)).toMatch(/^journy #657 6\/6\n(🟩|🟧|🟥){6}\nhttps/u);
+
+	await openStatsFromPostcard(page);
+	await expect(statTile(page, 'Win Rate')).toHaveText('0%');
+	await expect(statTile(page, 'Current Streak')).toHaveText('0');
 });
 
 test('a longer route still wins, and the share shows the extra guess', async ({ page }) => {
@@ -62,7 +65,7 @@ test('a longer route still wins, and the share shows the extra guess', async ({ 
 	await openDaily(page);
 	for (const state of ['Maine', ...OPTIMAL_GUESSES]) await guess(page, state);
 
-	await expect(openDialog(page).getByText('Congratulations!')).toBeVisible();
+	await expect(openDialog(page).getByText('greetings from')).toBeVisible();
 	await openDialog(page).getByRole('button', { name: 'Share' }).click();
 	await expect
 		.poll(() => readCopied(page))
@@ -98,6 +101,7 @@ for (const broken of ['not json', 'null', '[]', '42', '{"2027-01-23":null}']) {
 		await closeModal(page);
 
 		for (const state of OPTIMAL_GUESSES) await guess(page, state);
+		await openStatsFromPostcard(page);
 		await expect(statTile(page, 'Played')).toHaveText('1');
 		await page.reload();
 		await expect(guessChips(page)).toHaveCount(3);
@@ -128,7 +132,7 @@ test('losing the connection after the page loads changes nothing', async ({ page
 
 	await context.setOffline(true);
 	for (const state of OPTIMAL_GUESSES) await guess(page, state);
-	await expect(openDialog(page).getByText('Congratulations!')).toBeVisible();
+	await expect(openDialog(page).getByText('greetings from')).toBeVisible();
 	await context.setOffline(false);
 });
 

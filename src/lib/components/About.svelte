@@ -3,10 +3,6 @@
 	// the only text search engines get (the help dialog isn't part of the prerendered page)
 	const questions = [
 		{
-			question: 'Is journy free?',
-			answer: 'Yes. It runs in your browser with no account and no download.'
-		},
-		{
 			question: 'When is there a new puzzle?',
 			answer:
 				'Every day at midnight, your time. Everyone gets the same daily challenge, so you can compare results with friends.'

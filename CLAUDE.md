@@ -119,6 +119,8 @@ src/
                         calls the engine; replaces v1's stores + Prompt/GameStatus logic
     map/mapData.ts      generated hand-drawn svg paths + centers for every state (npm run map)
     map/routes.ts       turns a route into a smooth line for the map
+    facts/stateFacts.ts two checked facts per state, each with its official source
+    facts/pickFact.ts   which fact a day (same for everyone) or a practice game shows
     theme.ts            light / dark mode (keeps skeleton v2's localStorage keys)
     toaster.ts          app-wide toasts
     confetti.ts         the win confetti
@@ -130,7 +132,10 @@ src/
       Modal.svelte          shared dialog frame (skeleton Dialog)
       Modals.svelte         all modals, loaded lazily after the first paint
       DailyChallengeModal.svelte  stats, today's result, share
-      PracticeModal.svelte  your route vs shortest route
+      Postcard.svelte       the end-of-game postcard: greeting, routes and a state fact
+      DailyPostcard.svelte  the daily's postcard, share and a way to the stats
+      PracticeModal.svelte  the practice postcard, play again
+      ShareButton.svelte    copies the daily result as text
       About.svelte          how to play + questions below the game (the text search engines read)
       HelpModal / SettingsModal / Footer
 static/                 icons, link-preview.png (shared links), robots.txt, sitemap.xml
@@ -332,8 +337,10 @@ these follow the history of the repo. please keep them.
   `src/lib/components/colorPairs.test.ts` fails the build on a bad pair.
 - the map's colors are the `--map-*` pens and papers in `app.css` (light and dark). keep every line at
   3:1 contrast or better against `--map-paper`; `theme.spec.ts` checks it.
-- the end-of-game drawing lives in `Map.svelte` (css) and `game.svelte.ts` (how long to wait before the
-  result opens). change both together.
+- the end-of-game drawing lives in `Map.svelte`. `planReveal` in `map/routes.ts` decides how long each
+  part takes; the map and `game.svelte.ts` (when the result opens) both follow it.
+- state facts: open the source, find the sentence, then write the fact. official sources only, nothing
+  that changes over time (populations, prices, records that can be broken).
 - the map draws two layers: every state's fill first, then every border on top (so shared
   borders are never half covered). keep that order when changing `Map.svelte`.
 

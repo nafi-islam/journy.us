@@ -70,7 +70,7 @@ test('f1-r4: the best possible game draws one route, then shows the result', asy
 	await expect(yourRoute(page)).toHaveCount(1);
 	await expect(bestRoute(page)).toHaveCount(0);
 
-	await expect(openDialog(page).getByText('Congratulations!')).toBeVisible();
+	await expect(openDialog(page).getByText('greetings from')).toBeVisible();
 	await expect(drawing(page)).toHaveCount(0);
 	await closeModal(page);
 	await expect(page.getByTestId('route-key')).toHaveText('your route: 3 states');
@@ -98,7 +98,7 @@ test('f1-r4: a loss only draws the best route', async ({ page }) => {
 
 	await expect(bestRoute(page)).toHaveCount(1);
 	await expect(yourRoute(page)).toHaveCount(0);
-	await expect(openDialog(page).getByText('Better luck next time!')).toBeVisible();
+	await expect(openDialog(page).getByText('wish you were here')).toBeVisible();
 	expect((await roles(page)).filter((role) => role === 'missed')).toHaveLength(3);
 });
 
