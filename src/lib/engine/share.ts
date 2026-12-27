@@ -1,0 +1,27 @@
+// the text the share button copies (v1 format, plus one 💡 per hint)
+
+import type { GuessScore } from './rules';
+import { MAX_HINTS } from './hints';
+
+export const guessIcons: Record<GuessScore, string> = {
+	green: '🟩',
+	orange: '🟧',
+	red: '🟥'
+};
+
+interface ShareResult {
+	challengeNumber: number;
+	guessCount: number;
+	maxGuesses: number;
+	scores: GuessScore[];
+	hintsUsed?: number;
+}
+
+// Function to write the share message. without hints it's exactly v1's text
+export function buildShareText(result: ShareResult): string {
+	const { challengeNumber, guessCount, maxGuesses, scores, hintsUsed = 0 } = result;
+	const hints = '💡'.repeat(Math.min(Math.max(hintsUsed, 0), MAX_HINTS));
+	const firstLine = `journy #${challengeNumber} ${guessCount}/${maxGuesses}${hints && ` ${hints}`}`;
+	const icons = scores.map((score) => guessIcons[score]).join('');
+	return `${firstLine}\n${icons}\nhttps://www.journy.us/`;
+}

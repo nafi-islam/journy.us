@@ -7,13 +7,16 @@ import { evaluateGame, isGameOver, isWin, type GameEvaluation } from './engine/r
 import { checkGuess, type GuessCheck } from './engine/game.ts';
 import { getRandomStatePair } from './engine/practice.ts';
 import { findGuessedRoute } from './engine/search.ts';
+import { findFogStates, findFurthestState, MAX_HINTS, readUsedHints } from './engine/hints.ts';
 import { getGeneratedPuzzle, getTodayKey, type DailyPuzzle } from './engine/daily.ts';
 import {
 	ensureStorageVersion,
 	loadDailyProgress,
+	loadPracticeDistance,
 	markDailyResultSeen,
 	recordDailyResult,
-	saveDailyProgress
+	saveDailyProgress,
+	savePracticeDistance
 } from './engine/storage.ts';
 import { celebrate } from './confetti.ts';
 import { planReveal } from './map/routes.ts';
@@ -53,6 +56,11 @@ class JournyGame {
 	showPractice = $state(false);
 	showPlayAgain = $state(false);
 
+	// hints used in this game (spec f3), and the state whose neighbors "lift the fog" outlined
+	hintsUsed = $state(0);
+	fogLiftedFrom = $state<string | null>(null);
+	alwaysShowDistance = $state(false); // a setting, for practice only
+
 	// which dialog is open (the daily postcard, stats, settings, help or the practice result)
 	dialog = $state<DialogName>(null);
 
@@ -66,6 +74,20 @@ class JournyGame {
 
 	// the daily is finished and we're not in practice: the main button offers practice
 	hasPlayedToday = $derived(this.showPractice && !this.practiceMode);
+
+	// guesses show their distance to the target
+	showDistance = $derived(this.hintsUsed > 0 || (this.practiceMode && this.alwaysShowDistance));
+
+	// the outlines from "lift the fog". they go away with the game, so the end only shows the routes
+	fogStates = $derived(
+		this.fogLiftedFrom && !isGameOver(this.status.status)
+			? findFogStates(
+					this.fogLiftedFrom,
+					[this.start, this.target, ...this.guessedStates],
+					this.graph
+				)
+			: []
+	);
 
 	// the routes drawn on the map when the game is over
 	// your route is null when the guesses never connected. the best one is null when yours is as short
@@ -105,6 +127,7 @@ class JournyGame {
 	// Function to start the game when the page loads
 	init() {
 		ensureStorageVersion(); // marks journyStorageVersion, never rewrites v1 data
+		this.alwaysShowDistance = loadPracticeDistance();
 
 		const started = Date.now();
 		this.loadDailyChallengeAndProgress();
@@ -142,6 +165,10 @@ class JournyGame {
 
 		this.guessedStates = todayProgress?.guessedStates ?? [];
 
+		const hints = readUsedHints(todayProgress, this.graph);
+		this.hintsUsed = hints.hintsUsed;
+		this.fogLiftedFrom = hints.fogLiftedFrom;
+
 		// the result modal was already shown for today's daily, don't replay it
 		this.resultShownDaily = !!todayProgress?.resultSeen;
 
@@ -163,6 +190,8 @@ class JournyGame {
 		this.start = start;
 		this.target = target;
 		this.guessedStates = [];
+		this.hintsUsed = 0;
+		this.fogLiftedFrom = null;
 		this.resultShownPractice = false;
 	}
 
@@ -208,6 +237,34 @@ class JournyGame {
 		return check;
 	}
 
+	// Function to use the next hint: "how far?", then "lift the fog" (practice only has the first)
+	useHint() {
+		if (this.status.status !== 'playing') return;
+
+		if (this.practiceMode) {
+			this.hintsUsed = 1;
+			return;
+		}
+		if (this.guessedStates.length === 0 || this.hintsUsed >= MAX_HINTS) return;
+
+		this.hintsUsed++;
+		if (this.hintsUsed === MAX_HINTS) {
+			this.fogLiftedFrom = findFurthestState(
+				this.start,
+				this.target,
+				this.guessedStates,
+				this.graph
+			);
+		}
+		this.saveDailyProgress();
+	}
+
+	// Function to change the "always show distance" setting (practice only)
+	setAlwaysShowDistance(always: boolean) {
+		this.alwaysShowDistance = always;
+		savePracticeDistance(always);
+	}
+
 	// Function to save today's daily progress (practice is never saved)
 	saveDailyProgress() {
 		if (this.practiceMode || !this.daily) return;
@@ -215,7 +272,10 @@ class JournyGame {
 		saveDailyProgress(this.daily.dateKey, {
 			guessedStates: this.guessedStates,
 			guessCount: this.guessedStates.length,
-			won: isWin(this.status.status)
+			won: isWin(this.status.status),
+			// only added when a hint was used, so a game without hints is saved exactly as before
+			...(this.hintsUsed > 0 && { hintsUsed: this.hintsUsed }),
+			...(this.fogLiftedFrom && { fogLiftedFrom: this.fogLiftedFrom })
 		});
 	}
 
@@ -227,7 +287,8 @@ class JournyGame {
 			won: isWin(this.status.status),
 			guessCount: this.guessedStates.length,
 			shortestPathLength: this.status.optimalGuesses,
-			isDaily: true
+			isDaily: true,
+			...(this.hintsUsed > 0 && { hintsUsed: this.hintsUsed })
 		});
 		this.resultsVersion++;
 	}

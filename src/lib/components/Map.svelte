@@ -6,7 +6,7 @@
 	import { routePath } from '#lib/map/routes.ts';
 	import { game } from '#lib/game.svelte.ts';
 
-	type Role = 'start' | 'target' | 'guess' | 'missed' | 'unplayed' | 'hidden';
+	type Role = 'start' | 'target' | 'guess' | 'missed' | 'fog' | 'unplayed' | 'hidden';
 
 	// each kind of state is hatched at its own angle, so they differ by more than color
 	const hatches = [
@@ -24,12 +24,14 @@
 		if (game.practiceMode) return 'unplayed';
 		// after the game, states on the best route that were never guessed appear without shading
 		if (game.bestRoute?.includes(name)) return 'missed';
+		// "lift the fog" outlines states without naming them
+		if (game.fogStates.includes(name)) return 'fog';
 		return 'hidden';
 	}
 
 	// Function to get a state's fill. small states use the same shading with finer lines
 	function fillOf(state: MapState, role: Role): string {
-		if (role === 'missed') return 'none';
+		if (role === 'missed' || role === 'fog') return 'none';
 		return `url(#hatch-${role}${state.mark ? '-fine' : ''})`;
 	}
 
@@ -37,6 +39,8 @@
 		mapStates
 			.map((state) => ({ ...state, role: roleOf(state.name) }))
 			.filter((state) => state.role !== 'hidden')
+			// the hint's lighter outlines go under the pencil ones, so shared borders stay dark
+			.sort((a, b) => Number(b.role === 'fog') - Number(a.role === 'fog'))
 	);
 
 	// the start and target marks. small states get theirs beside them, on a short line
@@ -65,6 +69,10 @@
 	let frame: HTMLElement;
 	$effect(() => {
 		if (game.revealing) frame.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+	});
+	// the same when "lift the fog" outlines states
+	$effect(() => {
+		if (game.fogLiftedFrom) frame.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 	});
 
 	// Function to skip the route drawing with a tap or a key. buttons and links still do their own job
@@ -152,6 +160,7 @@
 					<path
 						d={state.path}
 						pathLength="1"
+						stroke={state.role === 'fog' ? 'var(--map-fog)' : undefined}
 						stroke-width={state.mark ? 1.4 : 2.2}
 						class={drawClass}
 					/>

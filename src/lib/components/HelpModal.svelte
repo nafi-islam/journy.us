@@ -62,6 +62,10 @@
 			<span class="font-semibold text-secondary-600-400">target state</span>.
 		</p>
 		<p>You have a limited number of guesses – use them wisely!</p>
+		<p>
+			Stuck? The 💡 button has two hints a day: how far your guesses are from the target, then the
+			outlines of nearby states. They don't cost a guess, but each one adds a 💡 to your share.
+		</p>
 		<p class="text-sm opacity-70">
 			States are neighbors when they share a border line. Corners don't count (the four corners only
 			touch at a point).

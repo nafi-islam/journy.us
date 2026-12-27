@@ -1,10 +1,11 @@
 <script lang="ts">
-	// copies today's result as text (v1 format)
+	// copies today's result as text (engine/share.ts)
 	import IconCopy from '@tabler/icons-svelte-runes/icons/copy';
 	import { game } from '#lib/game.svelte.ts';
 	import { toaster } from '#lib/toaster.ts';
 	import { findAllShortestPaths } from '#lib/engine/search.ts';
-	import { getGuessScore } from '#lib/engine/rules.ts';
+	import { EXTRA_GUESSES, getGuessScore } from '#lib/engine/rules.ts';
+	import { buildShareText } from '#lib/engine/share.ts';
 	import { getChallengeNumber } from '#lib/engine/dates.ts';
 	import type { DailyResult } from '#lib/engine/stats.ts';
 	import { loadDailyProgress } from '#lib/engine/storage.ts';
@@ -17,25 +18,19 @@
 	async function copyShareMessage() {
 		if (copied) return;
 
-		const guessesUsed = result.guessCount;
-		const totalGuesses = result.shortestPathLength + 3;
-
 		// share the saved daily guesses, not the board on screen (v1 bug 10)
 		const guessesToShare = loadDailyProgress(today)?.guessedStates ?? [];
 		const start = game.daily?.start ?? '';
 		const target = game.daily?.target ?? '';
 		const allPaths = findAllShortestPaths(start, target);
 
-		const icons = guessesToShare
-			.map((guess) => {
-				const score = getGuessScore(guess, allPaths);
-				if (score === 'green') return '🟩';
-				if (score === 'orange') return '🟧';
-				return '🟥';
-			})
-			.join('');
-
-		const message = `journy #${getChallengeNumber(today)} ${guessesUsed}/${totalGuesses}\n${icons}\nhttps://www.journy.us/`;
+		const message = buildShareText({
+			challengeNumber: getChallengeNumber(today),
+			guessCount: result.guessCount,
+			maxGuesses: result.shortestPathLength + EXTRA_GUESSES,
+			scores: guessesToShare.map((guess) => getGuessScore(guess, allPaths)),
+			hintsUsed: result.hintsUsed
+		});
 
 		// the browser can refuse to copy, so only say "copied" once it really is
 		try {

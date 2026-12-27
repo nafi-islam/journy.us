@@ -1,5 +1,5 @@
 <script lang="ts">
-	// settings: game mode (daily / practice) and color mode (light / dark)
+	// settings: game mode (daily / practice), distances in practice and color mode (light / dark)
 	import { Switch } from '@skeletonlabs/skeleton-svelte';
 	import IconSettings from '@tabler/icons-svelte-runes/icons/settings';
 	import IconSun from '@tabler/icons-svelte-runes/icons/sun';
@@ -38,6 +38,22 @@
 					<Switch.Thumb />
 				</Switch.Control>
 				<Switch.Label>{game.practiceMode ? 'Practice' : 'Daily Challenge'}</Switch.Label>
+				<Switch.HiddenInput />
+			</Switch>
+		</div>
+
+		<!-- Practice Distance Toggle -->
+		<div class="space-y-2">
+			<h3 class="font-semibold">Practice Hints</h3>
+			<Switch
+				checked={game.alwaysShowDistance}
+				onCheckedChange={(details) => game.setAlwaysShowDistance(details.checked)}
+				data-testid="practice-distance-switch"
+			>
+				<Switch.Control class="data-[state=checked]:preset-filled-primary-500">
+					<Switch.Thumb />
+				</Switch.Control>
+				<Switch.Label>Always show distance</Switch.Label>
 				<Switch.HiddenInput />
 			</Switch>
 		</div>
