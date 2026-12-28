@@ -20,7 +20,7 @@
 
 	// the part of the map in the frame. k keeps lines and marks the same size when it's zoomed in
 	const view = $derived(
-		game.practiceMode && game.practiceRegion !== 'all'
+		game.mode === 'practice' && game.practiceRegion !== 'all'
 			? frameStates(Object.keys(game.graph))
 			: wholeMap
 	);
@@ -32,7 +32,7 @@
 		if (name === game.target) return 'target';
 		if (game.guessedStates.includes(name)) return 'guess';
 		// states outside the picked region are only there to show where you are
-		if (game.practiceMode) return name in game.graph ? 'unplayed' : 'context';
+		if (game.mode === 'practice') return name in game.graph ? 'unplayed' : 'context';
 		// after the game, states on the best route that were never guessed appear without shading
 		if (game.bestRoute?.includes(name)) return 'missed';
 		return 'hidden';
@@ -77,8 +77,8 @@
 	);
 
 	// the daily draws each new state (practice shows the whole map at once)
-	const drawClass = $derived(game.practiceMode ? '' : 'animate-draw');
-	const shadeClass = $derived(game.practiceMode ? '' : 'animate-shade');
+	const drawClass = $derived(game.mode === 'practice' ? '' : 'animate-draw');
+	const shadeClass = $derived(game.mode === 'practice' ? '' : 'animate-shade');
 
 	// on small screens the map can be scrolled away when the last guess is made: bring it back
 	let frame: HTMLElement;

@@ -35,7 +35,7 @@
 
 	// button label (v1: "Guess (1 / 6)", then "Practice" after the daily, "Play Again" after practice)
 	const buttonLabel = $derived.by(() => {
-		if (game.showPlayAgain && game.practiceMode) return 'Play Again';
+		if (game.showPlayAgain && game.mode === 'practice') return 'Play Again';
 		if (game.hasPlayedToday) return 'Practice';
 		const max = game.status.maxGuesses;
 		return `Guess (${Math.min(game.guessedStates.length + 1, max)} / ${max})`;

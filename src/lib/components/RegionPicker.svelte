@@ -6,7 +6,7 @@
 	import { readRegion, regionNames } from '#lib/engine/regions.ts';
 </script>
 
-{#if !game.isLoading && game.practiceMode}
+{#if !game.isLoading && game.mode === 'practice'}
 	<SegmentedControl
 		class="w-full max-w-md"
 		aria-label="practice region"

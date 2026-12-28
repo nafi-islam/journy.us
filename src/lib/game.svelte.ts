@@ -22,6 +22,8 @@ import {
 import { celebrate } from './confetti.ts';
 import { planReveal } from './map/routes.ts';
 
+export type GameMode = 'daily' | 'practice';
+
 export type DialogName = 'postcard' | 'stats' | 'settings' | 'help' | 'practice-result' | null;
 
 // v1 showed "finding your journy..." for a moment on first load
@@ -50,7 +52,7 @@ class JournyGame {
 	// today's daily (kept so switching back from practice doesn't rebuild it)
 	daily = $state.raw<DailyPuzzle | null>(null);
 
-	practiceMode = $state(false);
+	mode = $state<GameMode>('daily');
 	practiceRegion = $state<RegionChoice>('all'); // the picked region (spec f4)
 	isLoading = $state(true);
 
@@ -74,13 +76,13 @@ class JournyGame {
 	);
 
 	// the daily is finished and we're not in practice: the main button offers practice
-	hasPlayedToday = $derived(this.showPractice && !this.practiceMode);
+	hasPlayedToday = $derived(this.showPractice && this.mode !== 'practice');
 
 	// a hint can be used now. a new one waits until the shapes on the map are gone
 	canUseHint = $derived(
 		this.status.status === 'playing' &&
 			this.hintStates.length === 0 &&
-			(this.practiceMode || this.hintsUsed < MAX_HINTS)
+			(this.mode === 'practice' || this.hintsUsed < MAX_HINTS)
 	);
 
 	// the routes drawn on the map when the game is over
@@ -145,7 +147,7 @@ class JournyGame {
 		this.setDailyChallenge();
 		if (!this.daily) return;
 
-		this.practiceMode = false;
+		this.mode = 'daily';
 		this.showPlayAgain = false;
 		this.start = this.daily.start;
 		this.target = this.daily.target;
@@ -180,7 +182,7 @@ class JournyGame {
 		const region = this.practiceRegion;
 		const { start, target } = region === 'all' ? getRandomStatePair() : getRegionStatePair(region);
 
-		this.practiceMode = true;
+		this.mode = 'practice';
 		this.showPlayAgain = false;
 		this.graph = getRegionGraph(region);
 		this.start = start;
@@ -195,12 +197,12 @@ class JournyGame {
 	setPracticeRegion(region: RegionChoice) {
 		this.practiceRegion = region;
 		savePracticeRegion(region);
-		if (this.practiceMode) this.setPracticeMode();
+		if (this.mode === 'practice') this.setPracticeMode();
 	}
 
 	// Function to switch between the daily challenge and practice (settings switch)
-	setMode(practice: boolean) {
-		if (practice) {
+	setMode(mode: GameMode) {
+		if (mode === 'practice') {
 			this.setPracticeMode();
 		} else {
 			this.loadDailyChallengeAndProgress();
@@ -209,7 +211,7 @@ class JournyGame {
 
 	// Function for the main button: guess, start practice after the daily, or play again
 	async mainAction(input: string): Promise<GuessCheck | null> {
-		if (this.showPlayAgain && this.practiceMode) {
+		if (this.showPlayAgain && this.mode === 'practice') {
 			this.setPracticeMode();
 			return null;
 		}
@@ -259,7 +261,7 @@ class JournyGame {
 
 	// Function to save today's daily progress (practice is never saved)
 	saveDailyProgress() {
-		if (this.practiceMode || !this.daily) return;
+		if (this.mode === 'practice' || !this.daily) return;
 
 		saveDailyProgress(this.daily.dateKey, {
 			guessedStates: this.guessedStates,
@@ -287,7 +289,7 @@ class JournyGame {
 	// Function to handle the end of a game: save, draw the routes, then celebrate and show the result
 	// (a finished daily that is only being restored after a reload doesn't replay the drawing)
 	onGameOver(reveal = true) {
-		if (this.practiceMode) {
+		if (this.mode === 'practice') {
 			if (this.resultShownPractice) return;
 			this.resultShownPractice = true;
 		} else {
@@ -298,7 +300,7 @@ class JournyGame {
 		}
 
 		// decide which result to show now, not when the timer fires
-		const resultDialog: DialogName = this.practiceMode ? 'practice-result' : 'postcard';
+		const resultDialog: DialogName = this.mode === 'practice' ? 'practice-result' : 'postcard';
 		const dailyDate = this.daily?.dateKey;
 		const won = isWin(this.status.status);
 		this.cancelPendingResult();

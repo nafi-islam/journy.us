@@ -7,7 +7,7 @@
 	{#if game.isLoading}
 		<h3 class="animate-pulse h4">finding your journy...</h3>
 	{:else}
-		<h2 class="h3 leading-tight">your journy {game.practiceMode ? 'now' : 'today'} is...</h2>
+		<h2 class="h3 leading-tight">your journy {game.mode === 'practice' ? 'now' : 'today'} is...</h2>
 		<!-- each state gets a dot in its map color (orange start, green target) -->
 		<h3 class="font-note text-xl">
 			to go from

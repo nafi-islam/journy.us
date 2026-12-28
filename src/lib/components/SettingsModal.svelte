@@ -26,9 +26,9 @@
 		<div class="space-y-2">
 			<h3 class="font-semibold">Game Mode</h3>
 			<Switch
-				checked={game.practiceMode}
+				checked={game.mode === 'practice'}
 				onCheckedChange={(details) => {
-					game.setMode(details.checked);
+					game.setMode(details.checked ? 'practice' : 'daily');
 					// close settings so the new puzzle is visible (the dialog covers the map on phones)
 					setTimeout(() => game.closeDialog(), 250);
 				}}
@@ -37,7 +37,7 @@
 				<Switch.Control class="data-[state=checked]:preset-filled-primary-500">
 					<Switch.Thumb />
 				</Switch.Control>
-				<Switch.Label>{game.practiceMode ? 'Practice' : 'Daily Challenge'}</Switch.Label>
+				<Switch.Label>{game.mode === 'practice' ? 'Practice' : 'Daily Challenge'}</Switch.Label>
 				<Switch.HiddenInput />
 			</Switch>
 		</div>

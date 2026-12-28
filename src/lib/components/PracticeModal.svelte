@@ -7,7 +7,7 @@
 	import { pickPracticeFact } from '#lib/facts/pickFact.ts';
 
 	// the dialog fades out after "play again", when the next puzzle has already started
-	const finished = $derived(game.practiceMode && game.status.shortestPath.length > 0);
+	const finished = $derived(game.mode === 'practice' && game.status.shortestPath.length > 0);
 
 	// Function to close the postcard and start the next puzzle
 	function playAgain() {
