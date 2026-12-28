@@ -4,6 +4,7 @@
 	import Map from '#lib/components/Map.svelte';
 	import GuessInput from '#lib/components/GuessInput.svelte';
 	import Hints from '#lib/components/Hints.svelte';
+	import RegionPicker from '#lib/components/RegionPicker.svelte';
 	import Guesses from '#lib/components/Guesses.svelte';
 	import About from '#lib/components/About.svelte';
 	import { game } from '#lib/game.svelte.ts';
@@ -17,6 +18,9 @@
 <div class="flex flex-col items-center gap-6 pt-4 pb-8 text-center">
 	<!-- Prompt -->
 	<Prompt />
+
+	<!-- Practice region -->
+	<RegionPicker />
 
 	<!-- Map -->
 	<Map />

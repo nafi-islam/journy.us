@@ -112,7 +112,8 @@ src/
       hints.ts            the two shapes of a hint, one helps (spec f3)
       share.ts            the share text
       game.ts             guess input checks (formatStateName, checkGuess)
-      practice.ts         random practice puzzles (getRandomStatePair)
+      practice.ts         random practice puzzles, whole map or one region
+      regions.ts          the four census regions: their map and puzzles (spec f4)
       daily.ts            today's daily (seeded generator)
       dates.ts            date keys, day math, challenge numbers
       stats.ts            played / win % / streaks / distribution (computeStats)
@@ -122,6 +123,7 @@ src/
     map/mapData.ts      generated hand-drawn svg paths + centers for every state (npm run map)
     map/routes.ts       turns a route into a smooth line for the map
     facts/stateFacts.ts two checked facts per state, each with its official source
+    map/view.ts         which part of the map is shown (zooms in on a region)
     facts/pickFact.ts   which fact a day (same for everyone) or a practice game shows
     theme.ts            light / dark mode (keeps skeleton v2's localStorage keys)
     toaster.ts          app-wide toasts
@@ -131,6 +133,7 @@ src/
       Map.svelte            the notebook map, fog of war and the end-of-game route drawing
       GuessInput.svelte     autocomplete (Combobox) + guess / practice / play again button
       Hints.svelte          the 💡 button: one hint a day, unlimited in practice
+      RegionPicker.svelte   practice on all states or one region
       Guesses.svelte        guess chips with 🟩🟧🟥
       Modal.svelte          shared dialog frame (skeleton Dialog)
       Modals.svelte         all modals, loaded lazily after the first paint
@@ -174,6 +177,8 @@ every edge must be listed in both directions. the graph must stay connected (tes
   adjacency list). used for the win check and the "shortest route" text.
 - `findAllShortestPaths(start, target, graph?)` — every shortest path. used for scoring.
 - `getRandomStatePair()` (`engine/practice.ts`) — practice puzzle with 2–5 states in between.
+- `getRegionStatePair(region)` — a puzzle inside one region (2–4 in between), on the region's own map
+  (`game.graph`). every pair is played once per visit before one comes back.
 
 ### rules (`evaluateGame` in `engine/rules.ts`)
 
@@ -255,6 +260,7 @@ everything (verified by running v1 against v2-written storage). all access goes 
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `journyStats`                                     | `{ [date]: { won, guessCount, shortestPathLength, isDaily: true, hintsUsed? } }` — one entry per finished daily                               |
 | `journyDailyStats`                                | `{ [date]: { guessedStates: string[], guessCount, won, resultSeen?, hintsUsed?, hintStates? } }` — today's daily (older dates pruned on load) |
+| `journySettings`                                  | `{ practiceRegion? }` — the region picked for practice (v3)                                                                                   |
 | `journyStorageVersion`                            | `2` — added in v2 for future migrations                                                                                                       |
 | `modeCurrent`, `modeUserPrefers`, `modeOsPrefers` | skeleton v2 light / dark preference (json booleans, `true` = light)                                                                           |
 

@@ -5,9 +5,11 @@
 // see CLAUDE.md "localStorage contract"
 
 import type { DailyResult, StatsHistory } from './stats';
+import { readRegion, type RegionChoice } from './regions';
 
 const STORAGE_KEY = 'journyStats'; // finished dailies, one entry per date
 const DAILY_PROGRESS_KEY = 'journyDailyStats'; // today's daily in progress
+const SETTINGS_KEY = 'journySettings'; // v3: choices that are remembered, like the practice region
 const VERSION_KEY = 'journyStorageVersion'; // added in v2, for future migrations
 
 export const STORAGE_VERSION = 2;
@@ -35,13 +37,17 @@ function readJson<T>(key: string, fallback: T): T {
 	}
 }
 
-// Function to read a { [date]: ... } record. anything else (damaged data) starts fresh, and so do
-// single days that aren't objects
-function readRecord<T>(key: string): Record<string, T> {
+// Function to read a json object. anything else (damaged data) starts fresh
+function readObject(key: string): Record<string, unknown> {
 	const value = readJson<unknown>(key, {});
 	if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+	return value as Record<string, unknown>;
+}
+
+// Function to read a { [date]: ... } record. single days that aren't objects are left out
+function readRecord<T>(key: string): Record<string, T> {
 	return Object.fromEntries(
-		Object.entries(value).filter(([, day]) => typeof day === 'object' && day !== null)
+		Object.entries(readObject(key)).filter(([, day]) => typeof day === 'object' && day !== null)
 	) as Record<string, T>;
 }
 
@@ -109,4 +115,14 @@ export function markDailyResultSeen(todayKey: string) {
 	if (!progress[todayKey]) return;
 	progress[todayKey].resultSeen = true;
 	writeJson(DAILY_PROGRESS_KEY, progress);
+}
+
+// Function to load the region picked for practice
+export function loadPracticeRegion(): RegionChoice {
+	return readRegion(readObject(SETTINGS_KEY).practiceRegion);
+}
+
+// Function to remember the region picked for practice (keeps any other setting)
+export function savePracticeRegion(practiceRegion: RegionChoice) {
+	writeJson(SETTINGS_KEY, { ...readObject(SETTINGS_KEY), practiceRegion });
 }

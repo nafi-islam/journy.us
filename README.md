@@ -6,7 +6,7 @@ Try the game [here](https://www.journy.us/)!
 
 ## ⭐️ Features
 
-- **Game Modes**: Choose between a daily challenge or practice mode
+- **Game Modes**: Choose between a daily challenge or practice mode, on the whole map or one region
 - **Endless Daily Challenges**: A new puzzle every day at your local midnight, the same puzzle for everyone
 - **Daily Statistics Tracking**: Players can follow their progress day by day through games played, win rate, and their streak
 - **Fog of War Map**: The daily map only reveals the start, the target, and the states you guess

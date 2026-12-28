@@ -57,6 +57,9 @@
 
 		// Show a toast notification if invalid
 		if (check.reason === 'invalid') errorToastToggle();
+		if (check.reason === 'outside-map') {
+			toaster.error({ title: `🗺️ that state isn't in the ${game.practiceRegion}`, duration: 3000 });
+		}
 
 		// duplicates (and the start / target) are ignored and cleared, like v1 did for duplicates
 		if (check.reason === 'duplicate' || check.reason === 'start-or-target') guessText = '';
