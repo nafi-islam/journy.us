@@ -95,7 +95,8 @@ test.describe('the map in both modes', () => {
 				'yours',
 				'best',
 				'hint',
-				'stop'
+				'stop',
+				'closed'
 			];
 			const colors = Object.fromEntries(names.map((name) => [name, read(name)]));
 			probe.remove();

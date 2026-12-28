@@ -29,3 +29,16 @@ describe('skeleton color pairs', () => {
 		expect(bad).toEqual([]);
 	});
 });
+
+describe('the map colors (--map-*)', () => {
+	it('are all defined in app.css, for light and dark', () => {
+		const css = readFileSync('src/app.css', 'utf8');
+		const missing = new Set<string>();
+		for (const file of [...svelteFiles('src/lib'), ...svelteFiles('src/routes')]) {
+			for (const [, name] of readFileSync(file, 'utf8').matchAll(/var\((--map-[a-z-]+)\)/g)) {
+				if (css.split(`${name}:`).length - 1 !== 2) missing.add(name);
+			}
+		}
+		expect([...missing]).toEqual([]);
+	});
+});

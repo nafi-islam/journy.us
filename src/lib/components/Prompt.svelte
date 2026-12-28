@@ -2,6 +2,11 @@
 	// the puzzle prompt ("your journy today is... to go from x to y")
 	import { game } from '#lib/game.svelte.ts';
 
+	// the twist's extra state: a stop or a closed one
+	const twistState = $derived(game.stop ?? game.closed);
+
+	const twistColor = $derived(game.stop ? 'var(--map-stop)' : 'var(--map-closed)');
+
 	const heading = $derived.by(() => {
 		if (game.mode === 'practice') return 'your journy now is...';
 		if (game.stop) return 'your scenic route is...';
@@ -14,7 +19,7 @@
 		<h3 class="animate-pulse h4">finding your journy...</h3>
 	{:else}
 		<h2 class="h3 leading-tight">{heading}</h2>
-		<!-- each state gets a dot in its map color (orange start, green target) -->
+		<!-- each state gets a dot in its map color (orange start, green target, purple stop, berry closed) -->
 		<h3 class="font-note text-xl">
 			to go from
 			<span class="inline-flex items-baseline gap-1.5 font-semibold text-primary-700-300">
@@ -26,21 +31,20 @@
 				<span class="size-2.5 self-center rounded-full bg-secondary-500" aria-hidden="true"
 				></span>{game.target}
 			</span>
-			{#if game.stop}
-				with a stop in
+			{#if twistState}
+				{game.stop ? 'with a stop in' : 'but'}
 				<span
 					data-testid="twist-state"
 					class="inline-flex items-baseline gap-1.5 font-semibold"
-					style="color: var(--map-stop)"
+					style="color: {twistColor}"
 				>
 					<span
 						class="size-2.5 self-center rounded-full"
-						style="background: var(--map-stop)"
+						style="background: {twistColor}"
 						aria-hidden="true"
-					></span>{game.stop}
+					></span>{twistState}
 				</span>
-			{:else if game.closed}
-				but <span data-testid="twist-state" class="font-semibold">🚧 {game.closed}</span> is closed
+				{game.closed ? 'is closed' : ''}
 			{/if}
 		</h3>
 	{/if}

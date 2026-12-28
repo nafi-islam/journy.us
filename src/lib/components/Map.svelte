@@ -17,7 +17,7 @@
 		{ role: 'target', color: 'var(--map-target)', angle: -45, width: 4, tint: 0.2 },
 		{ role: 'guess', color: 'var(--map-guess)', angle: 20, width: 4, tint: 0.2 },
 		{ role: 'stop', color: 'var(--map-stop)', angle: 0, width: 4, tint: 0.2 },
-		{ role: 'closed', color: 'var(--map-pencil)', angle: 90, width: 2, tint: 0.12 },
+		{ role: 'closed', color: 'var(--map-closed)', angle: 90, width: 4, tint: 0.2 },
 		{ role: 'unplayed', color: 'var(--map-unplayed)', angle: 70, width: 1.2, tint: 0.08 }
 	];
 
@@ -278,7 +278,7 @@
 				<!-- zoomed in, a mark beside its state moves closer too, and never past the right edge -->
 				{@const [markX, y] = center.map((c, i) => c + ((mark?.[i] ?? c) - c) * k)}
 				{@const x = Math.min(markX, view.x + view.width - 36 * k)}
-				{@const color = role === 'closed' ? 'var(--map-pencil)' : `var(--map-${role})`}
+				{@const color = `var(--map-${role})`}
 				<g data-testid="{role}-mark">
 					{#if mark}
 						<path d="M{center}L{x},{y}" stroke="var(--map-pencil)" stroke-width={2 * k} />

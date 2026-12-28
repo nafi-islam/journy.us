@@ -44,7 +44,9 @@ test('f5-r1: the twist is locked until the daily is finished', async ({ page }) 
 	await openDialog(page).getByRole('button', { name: "Today's twist" }).click();
 	await expect(page.getByText('your detour today is...')).toBeVisible();
 	await expect(page.getByText('to go from')).toContainText('New York');
-	await expect(page.getByTestId('twist-state')).toContainText('Pennsylvania');
+	await expect(page.getByText('to go from')).toHaveText(
+		/^\s*to go from New York\s+to North Carolina\s+but\s+Pennsylvania\s+is closed\s*$/
+	);
 	await expect(guessChips(page)).toHaveCount(0);
 	await expect(mainButton(page)).toHaveText('Guess (1 / 7)');
 });

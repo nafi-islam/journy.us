@@ -54,7 +54,8 @@ challenge while the main daily stays the same for everyone.
 - given a detour, when the closed state is guessed, then a message says it's closed and no guess is used
 - given a scenic route that connects start and target but misses the stop, then the game continues and says
   the stop is missing
-- [x] the closed state is hatched on the map; the stop has its own marker and is given, not guessed
+- [x] both have a color in the prompt and on the map: the stop is purple with a star, the closed state is berry
+      with a bar (not red: that's the route and the hint). the stop is given, not guessed
 - [x] 🟩 = on a best route under the twist's rule; 🟧 = next to one; 🟥 = neither
 
 **f5-r5 separate records.** own played, win rate, streak and distribution. nothing touches the main stats.
