@@ -10,14 +10,8 @@
 	const patchNotes = [
 		{
 			version: 'v2.0.3',
-			date: 'december 26th, 2026',
-			description: 'security updates for the tools journy is built with'
-		},
-		{
-			version: 'v2.0.2',
-			date: 'december 26th, 2026',
-			description:
-				"the game keeps working when saved data is blocked or damaged, share only says copied when it really is, and there's a how to play guide below the game"
+			date: 'december 2026',
+			description: 'a how to play guide, sturdier saved games, and security updates'
 		},
 		{
 			version: 'v2.0.1',
