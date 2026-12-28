@@ -1,6 +1,6 @@
 # f4: practice by region
 
-status: approved · size: m · stage 3 · depends on: f1 (map view box)
+status: p0 and f4-r6 built, owner to check · size: m · stage 3 · depends on: f1 (map view box)
 
 ## why
 
@@ -33,21 +33,21 @@ counts are pairs, ignoring direction, computed with the real graph.
 
 **f4-r1 pick a region.** in practice, choose all, northeast, midwest, south or west.
 
-- [ ] visible only in practice; the default is all, which behaves exactly like today
-- [ ] changing it starts a new puzzle right away; the choice is remembered on this device
+- [x] visible only in practice; the default is all, which behaves exactly like today
+- [x] changing it starts a new puzzle right away; the choice is remembered on this device
 
 **f4-r2 the puzzle stays inside.** start, target and the best route are all in the region.
 
-- [ ] par, win, loss and the 🟩🟧🟥 guide use the region's own map. 5 pairs (3 midwest, 2 south) have a
+- [x] par, win, loss and the 🟩🟧🟥 guide use the region's own map. 5 pairs (3 midwest, 2 south) have a
       shorter route through another region, so using the full map would score them wrong
-- [ ] the autocomplete only offers the region's states
+- [x] the autocomplete only offers the region's states
 - given a real state outside the region, when it's guessed, then a message says so and no guess is used
-- [ ] budget stays par + 3
+- [x] budget stays par + 3
 
 **f4-r3 zoomed map.** the map frames the region with a margin; neighboring states are faint context.
 
-- [ ] every state in the northeast is at least 12px wide at 320px, except where its real shape can't be;
-      list exceptions in the test
+- [x] every state in the northeast is at least 12px wide at 320px, except where its real shape can't be;
+      list exceptions in the test (only rhode island, 9px)
 
 **f4-r4 no quick repeats.** a pair doesn't come back until the region's list is used up (per visit).
 
@@ -64,7 +64,8 @@ counts are pairs, ignoring direction, computed with the real graph.
 
 - `engine/regions.ts`: the region lists, `getRegionGraph(region)`, `getRegionPool(region)`.
 - every engine function already takes a graph, so the rules need no change.
-- a new `journySettings` key for the region (and f3's practice setting).
+- `map/view.ts` works out the zoomed frame. lines and marks keep their size.
+- a new `journySettings` key remembers the region.
 
 ## test plan
 

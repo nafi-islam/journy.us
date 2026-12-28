@@ -3,7 +3,8 @@
 import { statesGraph, type StatesGraph } from './statesGraph';
 import { isGameOver, type GameStatusType } from './rules';
 
-export type GuessRejection = 'empty' | 'invalid' | 'duplicate' | 'start-or-target' | 'game-over';
+export type GuessRejection =
+	'empty' | 'invalid' | 'outside-map' | 'duplicate' | 'start-or-target' | 'game-over';
 
 export type GuessCheck = { ok: true; state: string } | { ok: false; reason: GuessRejection };
 
@@ -34,6 +35,8 @@ export function checkGuess(input: string, context: GuessContext): GuessCheck {
 
 	const state = formatStateName(input);
 
+	// a real state that isn't on this puzzle's map (practice by region)
+	if (!(state in graph) && state in statesGraph) return { ok: false, reason: 'outside-map' };
 	if (!(state in graph)) return { ok: false, reason: 'invalid' };
 	if (guessed.includes(state)) return { ok: false, reason: 'duplicate' };
 	if (state === start || state === target) return { ok: false, reason: 'start-or-target' };

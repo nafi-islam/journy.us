@@ -1,7 +1,8 @@
 // tests for practice puzzles
 
 import { describe, expect, it } from 'vitest';
-import { getRandomStatePair } from './practice';
+import { getRandomStatePair, getRegionStatePair } from './practice';
+import { getRegionPool, regionNames } from './regions';
 import { findShortestPath } from './search';
 import { statesGraph } from './statesGraph';
 
@@ -13,6 +14,19 @@ describe('getRandomStatePair', () => {
 			expect(length).toBeGreaterThanOrEqual(2);
 			expect(length).toBeLessThanOrEqual(5);
 			expect(findShortestPath(start, target, statesGraph)!.length - 2).toBe(length);
+		}
+	});
+});
+
+describe('f4-r4: getRegionStatePair', () => {
+	it.each(regionNames)('plays every %s puzzle once before one comes back', (region) => {
+		const all = getRegionPool(region).map((pair) => [...pair].sort().join());
+		for (let round = 0; round < 2; round++) {
+			const played = all.map(() => {
+				const { start, target } = getRegionStatePair(region);
+				return [start, target].sort().join();
+			});
+			expect(played.sort()).toEqual([...all].sort());
 		}
 	});
 });

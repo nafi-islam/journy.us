@@ -66,6 +66,10 @@
 			Stuck? You get one 💡 hint a day. It sketches two states on the map, and only one of them
 			helps. It doesn't cost a guess, but it adds a 💡 to your share.
 		</p>
+		<p>
+			In practice, hints are unlimited and you can pick a region to work on. They're the Census
+			Bureau's regions, so Delaware and Maryland are in the South.
+		</p>
 		<p class="text-sm opacity-70">
 			States are neighbors when they share a border line. Corners don't count (the four corners only
 			touch at a point).

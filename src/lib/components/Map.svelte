@@ -1,12 +1,14 @@
 <script lang="ts">
 	// the us map, drawn like a page in a field notebook. the daily only draws the start, target and
-	// guessed states (fog of war); practice draws every state so players can learn the map.
+	// guessed states (fog of war); practice draws every state so players can learn the map, zoomed
+	// in when they picked a region.
 	// when a game ends your route is drawn in red, then the best route as a blue dashed line
-	import { MAP_HEIGHT, MAP_WIDTH, mapOutline, mapStates, type MapState } from '#lib/map/mapData.ts';
+	import { mapOutline, mapStates, type MapState } from '#lib/map/mapData.ts';
 	import { routePath } from '#lib/map/routes.ts';
+	import { frameStates, wholeMap } from '#lib/map/view.ts';
 	import { game } from '#lib/game.svelte.ts';
 
-	type Role = 'start' | 'target' | 'guess' | 'missed' | 'unplayed' | 'hidden';
+	type Role = 'start' | 'target' | 'guess' | 'missed' | 'unplayed' | 'context' | 'hidden';
 
 	// each kind of state is hatched at its own angle, so they differ by more than color
 	const hatches = [
@@ -16,27 +18,41 @@
 		{ role: 'unplayed', color: 'var(--map-unplayed)', angle: 70, width: 1.2, tint: 0.08 }
 	];
 
+	// the part of the map in the frame. k keeps lines and marks the same size when it's zoomed in
+	const view = $derived(
+		game.practiceMode && game.practiceRegion !== 'all'
+			? frameStates(Object.keys(game.graph))
+			: wholeMap
+	);
+	const k = $derived(view.scale);
+
 	// Function to decide how a state is drawn
 	function roleOf(name: string): Role {
 		if (name === game.start) return 'start';
 		if (name === game.target) return 'target';
 		if (game.guessedStates.includes(name)) return 'guess';
-		if (game.practiceMode) return 'unplayed';
+		// states outside the picked region are only there to show where you are
+		if (game.practiceMode) return name in game.graph ? 'unplayed' : 'context';
 		// after the game, states on the best route that were never guessed appear without shading
 		if (game.bestRoute?.includes(name)) return 'missed';
 		return 'hidden';
 	}
 
+	// Function to check if a state is too small for normal lines (zoomed in, none are)
+	const isSmall = (state: MapState) => state.mark !== undefined && k > 0.6;
+
 	// Function to get a state's fill. small states use the same shading with finer lines
 	function fillOf(state: MapState, role: Role): string {
-		if (role === 'missed') return 'none';
-		return `url(#hatch-${role}${state.mark ? '-fine' : ''})`;
+		if (role === 'missed' || role === 'context') return 'none';
+		return `url(#hatch-${role}${isSmall(state) ? '-fine' : ''})`;
 	}
 
 	const drawnStates = $derived(
 		mapStates
 			.map((state) => ({ ...state, role: roleOf(state.name) }))
 			.filter((state) => state.role !== 'hidden')
+			// faint neighbors go under the region's borders
+			.sort((a, b) => Number(b.role === 'context') - Number(a.role === 'context'))
 	);
 
 	// the two unnamed shapes of a hint, drawn on top so they also stand out on the practice map
@@ -50,8 +66,8 @@
 	);
 
 	// the two routes are shifted a little so they never hide each other
-	const yourPath = $derived(routePath(game.yourRoute ?? [], -5));
-	const bestPath = $derived(routePath(game.bestRoute ?? [], 9));
+	const yourPath = $derived(routePath(game.yourRoute ?? [], -5 * k));
+	const bestPath = $derived(routePath(game.bestRoute ?? [], 9 * k));
 	const yourStops = $derived(
 		mapStates.filter((state) => game.yourRoute?.slice(1, -1).includes(state.name))
 	);
@@ -105,7 +121,7 @@
 		<svg
 			data-testid="map"
 			class="h-full w-full"
-			viewBox="0 0 {MAP_WIDTH} {MAP_HEIGHT}"
+			viewBox="{view.x} {view.y} {view.width} {view.height}"
 			fill="none"
 			stroke-linecap="round"
 			stroke-linejoin="round"
@@ -114,7 +130,13 @@
 		>
 			<defs>
 				<!-- grid paper -->
-				<pattern id="map-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+				<pattern
+					id="map-grid"
+					width="32"
+					height="32"
+					patternUnits="userSpaceOnUse"
+					patternTransform="scale({k})"
+				>
 					<path d="M0 0H32M0 0V32" stroke="var(--map-grid)" stroke-width="2" />
 				</pattern>
 				<!-- pencil shading, one per kind of state -->
@@ -125,7 +147,7 @@
 							width="8"
 							height="8"
 							patternUnits="userSpaceOnUse"
-							patternTransform="rotate({angle}) scale({scale})"
+							patternTransform="rotate({angle}) scale({scale * k})"
 						>
 							<rect width="8" height="8" fill={color} fill-opacity={tint} />
 							<path d="M0 4H8" stroke={color} stroke-width={width} stroke-linecap="butt" />
@@ -134,12 +156,12 @@
 				{/each}
 			</defs>
 
-			<rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="url(#map-grid)" />
+			<rect x={view.x} y={view.y} width={view.width} height={view.height} fill="url(#map-grid)" />
 
 			<!-- the fog: only a sketch of the country, so it gives nothing away -->
 			<g data-testid="map-outline" stroke="var(--map-fog)">
-				<path d={mapOutline[0]} stroke-width="1.8" />
-				<path d={mapOutline[1]} stroke-width="1" opacity="0.7" />
+				<path d={mapOutline[0]} stroke-width={1.8 * k} />
+				<path d={mapOutline[1]} stroke-width={k} opacity="0.7" />
 			</g>
 
 			<!-- shading first, then every border on top: drawing each state's border with its own
@@ -159,7 +181,8 @@
 					<path
 						d={state.path}
 						pathLength="1"
-						stroke-width={state.mark ? 1.4 : 2.2}
+						stroke={state.role === 'context' ? 'var(--map-fog)' : undefined}
+						stroke-width={(isSmall(state) || state.role === 'context' ? 1.4 : 2.2) * k}
 						class={drawClass}
 					/>
 				{/each}
@@ -172,7 +195,7 @@
 						d={state.path}
 						pathLength="1"
 						fill-opacity="0.6"
-						stroke-width={state.mark ? 2.4 : 3.5}
+						stroke-width={(isSmall(state) ? 2.4 : 3.5) * k}
 						class="animate-draw"
 					/>
 				{/each}
@@ -183,23 +206,30 @@
 				<g data-testid="map-routes" class:revealing={game.revealing}>
 					{#if bestPath}
 						<!-- the mask is what gets drawn: a dashed line can't be drawn directly -->
-						<mask id="best-route" maskUnits="userSpaceOnUse" width={MAP_WIDTH} height={MAP_HEIGHT}>
+						<mask
+							id="best-route"
+							maskUnits="userSpaceOnUse"
+							x={view.x}
+							y={view.y}
+							width={view.width}
+							height={view.height}
+						>
 							<path
 								class="route"
 								style="animation-delay: {plan.bestDelay}ms; animation-duration: {plan.bestDraw}ms"
 								d={bestPath}
 								pathLength="1"
 								stroke="#fff"
-								stroke-width="16"
+								stroke-width={16 * k}
 							/>
 						</mask>
 						<g data-testid="best-route" mask="url(#best-route)">
-							<path d={bestPath} stroke="var(--map-paper)" stroke-width="9" />
+							<path d={bestPath} stroke="var(--map-paper)" stroke-width={9 * k} />
 							<path
 								d={bestPath}
 								stroke="var(--map-best)"
-								stroke-width="4.5"
-								stroke-dasharray="4 11"
+								stroke-width={4.5 * k}
+								stroke-dasharray="{4 * k} {11 * k}"
 							/>
 						</g>
 					{/if}
@@ -211,7 +241,7 @@
 								d={yourPath}
 								pathLength="1"
 								stroke="var(--map-paper)"
-								stroke-width="13"
+								stroke-width={13 * k}
 							/>
 							<path
 								class="route"
@@ -219,14 +249,14 @@
 								d={yourPath}
 								pathLength="1"
 								stroke="var(--map-yours)"
-								stroke-width="6.5"
+								stroke-width={6.5 * k}
 							/>
 							{#each yourStops as { name, center: [x, y], mark } (name)}
-								{@const size = mark ? 6 : 9}
+								{@const size = (mark && k > 0.6 ? 6 : 9) * k}
 								<path
 									class="stop"
 									style="animation-delay: {plan.start + plan.yourDraw - 100}ms"
-									d="M{x - size} {y - 5 - size}l{size * 2} {size * 2}m0-{size * 2}l-{size *
+									d="M{x - size} {y - 5 * k - size}l{size * 2} {size * 2}m0-{size * 2}l-{size *
 										2} {size * 2}"
 									stroke="var(--map-yours)"
 									stroke-width={size / 2}
@@ -239,13 +269,19 @@
 
 			<!-- start (A) and target (flag) marks: they differ by shape, not only by color -->
 			{#each marks as { name, center, mark, isStart } (name)}
-				{@const [x, y] = mark ?? center}
+				<!-- zoomed in, a mark beside its state moves closer too -->
+				{@const [x, y] = center.map((c, i) => c + ((mark?.[i] ?? c) - c) * k)}
 				{@const color = isStart ? 'var(--map-start)' : 'var(--map-target)'}
 				<g data-testid={isStart ? 'start-mark' : 'target-mark'}>
 					{#if mark}
-						<path d="M{center}L{mark}" stroke="var(--map-pencil)" stroke-width="2" />
+						<path d="M{center}L{x},{y}" stroke="var(--map-pencil)" stroke-width={2 * k} />
 					{/if}
-					<g transform="translate({x} {y})" stroke={color} stroke-width="5" fill="var(--map-paper)">
+					<g
+						transform="translate({x} {y}) scale({k})"
+						stroke={color}
+						stroke-width="5"
+						fill="var(--map-paper)"
+					>
 						{#if isStart}
 							<path d="M-25 1Q-24-26 1-25Q28-24 25 3Q22 27-2 25Q-26 24-25 1Z" />
 							<path d="M-11 11L0-12L11 11M-7 4H7" fill="none" />
@@ -278,7 +314,8 @@
 							stroke-linecap="round"
 						/>
 					</svg>
-					{label}: {route.length - 2} states
+					{label}: {route.length - 2}
+					{route.length === 3 ? 'state' : 'states'}
 				</li>
 			{/if}
 		{/each}

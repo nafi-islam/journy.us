@@ -31,7 +31,7 @@
 
 	const message = $derived.by(() => {
 		if (!won)
-			return `you didn't make it from ${start} this time. the best route takes ${best} states.`;
+			return `you didn't make it from ${start} this time. the best route takes ${best} ${best === 1 ? 'state' : 'states'}.`;
 		if (guessCount === best)
 			return `you made it from ${start} in ${guesses(best)}. nobody can do it in fewer!`;
 		return `you made it from ${start} in ${guesses(guessCount)}. the best possible is ${best}.`;

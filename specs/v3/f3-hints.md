@@ -1,6 +1,6 @@
 # f3: hints
 
-status: rebuilt as "a fork in the road", owner to check · size: s · stage 2 · depends on: f1 (fog)
+status: done, rebuilt as "a fork in the road" · size: s · stage 2 · depends on: f1 (fog)
 
 ## why
 

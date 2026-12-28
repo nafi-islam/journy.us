@@ -5,16 +5,19 @@
 import { statesGraph, type StatesGraph } from './engine/statesGraph.ts';
 import { evaluateGame, isGameOver, isWin, type GameEvaluation } from './engine/rules.ts';
 import { checkGuess, type GuessCheck } from './engine/game.ts';
-import { getRandomStatePair } from './engine/practice.ts';
+import { getRandomStatePair, getRegionStatePair } from './engine/practice.ts';
+import { getRegionGraph, type RegionChoice } from './engine/regions.ts';
 import { findGuessedRoute } from './engine/search.ts';
 import { findHintStates, keepHintStates, MAX_HINTS, readUsedHints } from './engine/hints.ts';
 import { getGeneratedPuzzle, getTodayKey, type DailyPuzzle } from './engine/daily.ts';
 import {
 	ensureStorageVersion,
 	loadDailyProgress,
+	loadPracticeRegion,
 	markDailyResultSeen,
 	recordDailyResult,
-	saveDailyProgress
+	saveDailyProgress,
+	savePracticeRegion
 } from './engine/storage.ts';
 import { celebrate } from './confetti.ts';
 import { planReveal } from './map/routes.ts';
@@ -48,6 +51,7 @@ class JournyGame {
 	daily = $state.raw<DailyPuzzle | null>(null);
 
 	practiceMode = $state(false);
+	practiceRegion = $state<RegionChoice>('all'); // the picked region (spec f4)
 	isLoading = $state(true);
 
 	// v1 flags: the daily is finished (button becomes practice) / practice result was closed
@@ -117,6 +121,7 @@ class JournyGame {
 	// Function to start the game when the page loads
 	init() {
 		ensureStorageVersion(); // marks journyStorageVersion, never rewrites v1 data
+		this.practiceRegion = loadPracticeRegion();
 
 		const started = Date.now();
 		this.loadDailyChallengeAndProgress();
@@ -172,17 +177,25 @@ class JournyGame {
 	// Generate new practice mode states (always a new puzzle, never the daily: v1 bug 2)
 	setPracticeMode() {
 		this.cancelPendingResult();
-		const { start, target } = getRandomStatePair();
+		const region = this.practiceRegion;
+		const { start, target } = region === 'all' ? getRandomStatePair() : getRegionStatePair(region);
 
 		this.practiceMode = true;
 		this.showPlayAgain = false;
-		this.graph = statesGraph;
+		this.graph = getRegionGraph(region);
 		this.start = start;
 		this.target = target;
 		this.guessedStates = [];
 		this.hintsUsed = 0;
 		this.hintStates = [];
 		this.resultShownPractice = false;
+	}
+
+	// Function to pick a region for practice: remembered, and a new puzzle starts right away
+	setPracticeRegion(region: RegionChoice) {
+		this.practiceRegion = region;
+		savePracticeRegion(region);
+		if (this.practiceMode) this.setPracticeMode();
 	}
 
 	// Function to switch between the daily challenge and practice (settings switch)

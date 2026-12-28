@@ -98,6 +98,16 @@ for (const width of [320, 375]) {
 			expect(await findOverflow(page.locator('body'))).toEqual([]);
 		});
 
+		test('f4: the region picker fits', async ({ page }) => {
+			await openDaily(page);
+			await toggleGameMode(page);
+			for (const region of ['all', 'northeast']) {
+				await page.getByTestId('region-picker').selectOption(region);
+				await expectNoSidewaysScroll(page);
+				expect(await findOverflow(page.locator('body'))).toEqual([]);
+			}
+		});
+
 		test('the postcard and the stats dialog fit after a 100% win', async ({ page }) => {
 			await openDaily(page);
 			for (const state of OPTIMAL_GUESSES) await guess(page, state);
