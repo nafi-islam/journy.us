@@ -1,80 +1,108 @@
 import { describe, expect, it } from 'vitest';
-import { findDistance, findFogStates, findFurthestState, readUsedHints } from './hints';
+import { findHelpfulStates, findHintStates, keepHintStates, readUsedHints } from './hints';
+import { getGeneratedPuzzle } from './daily';
+import { addDays } from './dates';
+import { getGuessScore } from './rules';
+import { findAllShortestPaths } from './search';
 import { statesGraph } from './statesGraph';
 
-const states = Object.keys(statesGraph);
+const hint = (...guessed: string[]) => findHintStates('Utah', 'Tennessee', guessed);
 
-describe('f3-r2: findDistance', () => {
-	it('counts borders, so a neighbor is 1 away', () => {
-		expect(findDistance('Missouri', 'Tennessee')).toBe(1);
-		expect(findDistance('Utah', 'Tennessee')).toBe(4);
-		expect(findDistance('Maine', 'Maine')).toBe(0);
+describe('f3-r2: where the shapes appear', () => {
+	it('starts next to the start state', () => {
+		expect(hint()).toEqual(['Wyoming', 'Arizona']);
 	});
 
-	it('is the same both ways and drops by one towards the target, for every pair', () => {
-		for (const from of states) {
-			for (const target of states) {
-				if (from === target) continue;
-				const distance = findDistance(from, target)!;
-				expect(findDistance(target, from)).toBe(distance);
-				const closest = Math.min(...statesGraph[from].map((next) => findDistance(next, target)!));
-				expect(closest).toBe(distance - 1);
+	it('follows the latest guess, even when it is not connected to the start yet', () => {
+		expect(hint('Wyoming')).toEqual(['Nebraska', 'South Dakota']);
+		expect(hint('Nebraska')).toEqual(['Missouri', 'Iowa']);
+	});
+
+	it('skips a guess that does not help', () => {
+		expect(hint('Nebraska', 'Montana')).toEqual(['Missouri', 'Iowa']);
+	});
+
+	it('goes back towards the start once the target side is done', () => {
+		expect(hint('Missouri')).toEqual(['Nebraska', 'Iowa']);
+	});
+
+	it('carries on from a detour', () => {
+		expect(hint('Nevada', 'Arizona')[0]).toBe('New Mexico');
+	});
+
+	it('gives one shape when there is only one neighbor', () => {
+		expect(findHintStates('Maine', 'Ohio', [])).toEqual(['New Hampshire']);
+	});
+
+	it('has nothing to show once the route is connected', () => {
+		expect(hint('Wyoming', 'Nebraska', 'Missouri')).toEqual([]);
+	});
+});
+
+describe('f3-r3: a fair hint on every daily of a cycle', () => {
+	it('always has a shape that helps, and a decoy that never scores green', () => {
+		let day = '2027-01-01';
+		for (let i = 0; i < 465; i++, day = addDays(day, 1)) {
+			const { start, target, shortestPath } = getGeneratedPuzzle(day);
+			const paths = findAllShortestPaths(start, target);
+			const guessed: string[] = [];
+			// following the shape that helps finishes in the best number of guesses
+			for (let left = shortestPath.length - 2; left > 0; left--) {
+				const shapes = findHintStates(start, target, guessed);
+				const helpful = findHelpfulStates(start, target, guessed);
+				expect(helpful, `${day} after ${guessed}`).toContain(shapes[0]);
+				for (const shape of shapes) {
+					expect(statesGraph).toHaveProperty([shape]);
+					if (!helpful.includes(shape)) {
+						expect(getGuessScore(shape, paths), `${day}: ${shape}`).not.toBe('green');
+					}
+				}
+				guessed.push(shapes[0]);
 			}
+			expect(findHintStates(start, target, guessed)).toEqual([]);
 		}
 	});
 });
 
-describe('f3-r3: findFurthestState', () => {
-	const furthest = (...guessed: string[]) => findFurthestState('Utah', 'Tennessee', guessed);
+describe('f3-r4: keepHintStates', () => {
+	const keep = (...guessed: string[]) =>
+		keepHintStates(['Missouri', 'Iowa'], 'Utah', 'Tennessee', guessed);
 
-	it('is the start with no guesses, or when none connect to it', () => {
-		expect(furthest()).toBe('Utah');
-		expect(furthest('Missouri', 'Maine')).toBe('Utah');
+	it('keeps the shape that helps after the wrong one is named', () => {
+		expect(keep('Nebraska', 'Iowa')).toEqual(['Missouri']);
 	});
 
-	it('is the connected guess closest to the target, in any guess order', () => {
-		expect(furthest('Wyoming', 'Nebraska')).toBe('Nebraska');
-		expect(furthest('Nebraska', 'Wyoming')).toBe('Nebraska');
-		expect(furthest('Wyoming', 'Nebraska', 'Idaho')).toBe('Nebraska');
+	it('clears the decoy after the right one is named', () => {
+		expect(keep('Nebraska', 'Missouri')).toEqual([]);
 	});
 
-	it('gives a tie to the most recent guess', () => {
-		expect(findDistance('Wyoming', 'Tennessee')).toBe(findDistance('Colorado', 'Tennessee'));
-		expect(furthest('Wyoming', 'Colorado')).toBe('Colorado');
-		expect(furthest('Colorado', 'Wyoming')).toBe('Wyoming');
+	it('keeps both when the guess was something else', () => {
+		expect(keep('Nebraska', 'Maine')).toEqual(['Missouri', 'Iowa']);
 	});
 });
 
-describe('f3-r3: findFogStates', () => {
-	it('leaves out the states already on the map', () => {
-		const known = ['Utah', 'Tennessee', 'Wyoming', 'Colorado'];
-		expect(findFogStates('Wyoming', known).sort()).toEqual([
-			'Idaho',
-			'Montana',
-			'Nebraska',
-			'South Dakota'
-		]);
-	});
+describe('f3-r7: readUsedHints', () => {
+	const none = { hintsUsed: 0, hintStates: [] };
 
-	it('is empty once every neighbor is named', () => {
-		expect(findFogStates('Maine', ['New Hampshire'])).toEqual([]);
-	});
-});
-
-describe('f3-r6: readUsedHints', () => {
 	it('reads what was saved', () => {
-		expect(readUsedHints(null)).toEqual({ hintsUsed: 0, fogLiftedFrom: null });
-		expect(readUsedHints({ hintsUsed: 1 })).toEqual({ hintsUsed: 1, fogLiftedFrom: null });
-		expect(readUsedHints({ hintsUsed: 2, fogLiftedFrom: 'Ohio' })).toEqual({
-			hintsUsed: 2,
-			fogLiftedFrom: 'Ohio'
+		expect(readUsedHints(null)).toEqual(none);
+		expect(readUsedHints({ hintsUsed: 1, hintStates: ['Ohio'] })).toEqual({
+			hintsUsed: 1,
+			hintStates: ['Ohio']
 		});
 	});
 
-	it.each([{ hintsUsed: 'lots' }, { hintsUsed: -1 }, { fogLiftedFrom: 'constructor' }])(
-		'ignores damaged values: %o',
+	it.each([
+		{ hintsUsed: 'lots' },
+		{ hintsUsed: -1 },
+		{ hintsUsed: null },
+		{ hintStates: ['Ohio'] }
+	])('ignores a damaged count: %o', (saved) => expect(readUsedHints(saved)).toEqual(none));
+
+	it.each([{ hintStates: 'Ohio' }, { hintStates: ['Narnia', 'constructor', 7, null] }, {}])(
+		'keeps the hint used but drops damaged shapes: %o',
 		(saved) => {
-			expect(readUsedHints(saved)).toEqual({ hintsUsed: 0, fogLiftedFrom: null });
+			expect(readUsedHints({ hintsUsed: 1, ...saved })).toEqual({ hintsUsed: 1, hintStates: [] });
 		}
 	);
 });

@@ -9,7 +9,6 @@ import type { DailyResult, StatsHistory } from './stats';
 const STORAGE_KEY = 'journyStats'; // finished dailies, one entry per date
 const DAILY_PROGRESS_KEY = 'journyDailyStats'; // today's daily in progress
 const VERSION_KEY = 'journyStorageVersion'; // added in v2, for future migrations
-const PRACTICE_DISTANCE_KEY = 'journyPracticeDistance'; // v3: practice always shows distances
 
 export const STORAGE_VERSION = 2;
 
@@ -20,7 +19,7 @@ export interface DailyProgress {
 	won: boolean;
 	resultSeen?: boolean; // v2: the result modal was already shown (no replay on reload)
 	hintsUsed?: number; // v3: only saved once a hint is used
-	fogLiftedFrom?: string; // v3: the state whose neighbors were outlined
+	hintStates?: string[]; // v3: the shapes the hint still shows
 }
 
 // Function to read a json value from localStorage without ever throwing
@@ -110,14 +109,4 @@ export function markDailyResultSeen(todayKey: string) {
 	if (!progress[todayKey]) return;
 	progress[todayKey].resultSeen = true;
 	writeJson(DAILY_PROGRESS_KEY, progress);
-}
-
-// Function to load the "always show distance" setting for practice
-export function loadPracticeDistance(): boolean {
-	return readJson<unknown>(PRACTICE_DISTANCE_KEY, false) === true;
-}
-
-// Function to save the "always show distance" setting for practice
-export function savePracticeDistance(always: boolean) {
-	writeJson(PRACTICE_DISTANCE_KEY, always);
 }

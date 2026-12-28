@@ -63,8 +63,8 @@
 		</p>
 		<p>You have a limited number of guesses – use them wisely!</p>
 		<p>
-			Stuck? The 💡 button has two hints a day: how far your guesses are from the target, then the
-			outlines of nearby states. They don't cost a guess, but each one adds a 💡 to your share.
+			Stuck? You get one 💡 hint a day. It sketches two states on the map, and only one of them
+			helps. It doesn't cost a guess, but it adds a 💡 to your share.
 		</p>
 		<p class="text-sm opacity-70">
 			States are neighbors when they share a border line. Corners don't count (the four corners only

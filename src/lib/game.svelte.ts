@@ -7,16 +7,14 @@ import { evaluateGame, isGameOver, isWin, type GameEvaluation } from './engine/r
 import { checkGuess, type GuessCheck } from './engine/game.ts';
 import { getRandomStatePair } from './engine/practice.ts';
 import { findGuessedRoute } from './engine/search.ts';
-import { findFogStates, findFurthestState, MAX_HINTS, readUsedHints } from './engine/hints.ts';
+import { findHintStates, keepHintStates, MAX_HINTS, readUsedHints } from './engine/hints.ts';
 import { getGeneratedPuzzle, getTodayKey, type DailyPuzzle } from './engine/daily.ts';
 import {
 	ensureStorageVersion,
 	loadDailyProgress,
-	loadPracticeDistance,
 	markDailyResultSeen,
 	recordDailyResult,
-	saveDailyProgress,
-	savePracticeDistance
+	saveDailyProgress
 } from './engine/storage.ts';
 import { celebrate } from './confetti.ts';
 import { planReveal } from './map/routes.ts';
@@ -56,10 +54,9 @@ class JournyGame {
 	showPractice = $state(false);
 	showPlayAgain = $state(false);
 
-	// hints used in this game (spec f3), and the state whose neighbors "lift the fog" outlined
+	// hints used in this game (spec f3), and the unnamed states a hint is showing on the map
 	hintsUsed = $state(0);
-	fogLiftedFrom = $state<string | null>(null);
-	alwaysShowDistance = $state(false); // a setting, for practice only
+	hintStates = $state.raw<string[]>([]);
 
 	// which dialog is open (the daily postcard, stats, settings, help or the practice result)
 	dialog = $state<DialogName>(null);
@@ -75,18 +72,11 @@ class JournyGame {
 	// the daily is finished and we're not in practice: the main button offers practice
 	hasPlayedToday = $derived(this.showPractice && !this.practiceMode);
 
-	// guesses show their distance to the target
-	showDistance = $derived(this.hintsUsed > 0 || (this.practiceMode && this.alwaysShowDistance));
-
-	// the outlines from "lift the fog". they go away with the game, so the end only shows the routes
-	fogStates = $derived(
-		this.fogLiftedFrom && !isGameOver(this.status.status)
-			? findFogStates(
-					this.fogLiftedFrom,
-					[this.start, this.target, ...this.guessedStates],
-					this.graph
-				)
-			: []
+	// a hint can be used now. a new one waits until the shapes on the map are gone
+	canUseHint = $derived(
+		this.status.status === 'playing' &&
+			this.hintStates.length === 0 &&
+			(this.practiceMode || this.hintsUsed < MAX_HINTS)
 	);
 
 	// the routes drawn on the map when the game is over
@@ -127,7 +117,6 @@ class JournyGame {
 	// Function to start the game when the page loads
 	init() {
 		ensureStorageVersion(); // marks journyStorageVersion, never rewrites v1 data
-		this.alwaysShowDistance = loadPracticeDistance();
 
 		const started = Date.now();
 		this.loadDailyChallengeAndProgress();
@@ -167,7 +156,8 @@ class JournyGame {
 
 		const hints = readUsedHints(todayProgress, this.graph);
 		this.hintsUsed = hints.hintsUsed;
-		this.fogLiftedFrom = hints.fogLiftedFrom;
+		this.hintStates = hints.hintStates;
+		this.updateHintStates();
 
 		// the result modal was already shown for today's daily, don't replay it
 		this.resultShownDaily = !!todayProgress?.resultSeen;
@@ -191,7 +181,7 @@ class JournyGame {
 		this.target = target;
 		this.guessedStates = [];
 		this.hintsUsed = 0;
-		this.fogLiftedFrom = null;
+		this.hintStates = [];
 		this.resultShownPractice = false;
 	}
 
@@ -230,6 +220,7 @@ class JournyGame {
 		if (!check.ok) return check;
 
 		this.guessedStates = [...this.guessedStates, check.state];
+		this.updateHintStates();
 		this.saveDailyProgress();
 
 		if (isGameOver(this.status.status)) this.onGameOver();
@@ -237,32 +228,20 @@ class JournyGame {
 		return check;
 	}
 
-	// Function to use the next hint: "how far?", then "lift the fog" (practice only has the first)
+	// Function to use a hint: two shapes appear on the map, and only one of them helps
 	useHint() {
-		if (this.status.status !== 'playing') return;
+		if (!this.canUseHint) return;
 
-		if (this.practiceMode) {
-			this.hintsUsed = 1;
-			return;
-		}
-		if (this.guessedStates.length === 0 || this.hintsUsed >= MAX_HINTS) return;
-
+		this.hintStates = findHintStates(this.start, this.target, this.guessedStates, this.graph);
 		this.hintsUsed++;
-		if (this.hintsUsed === MAX_HINTS) {
-			this.fogLiftedFrom = findFurthestState(
-				this.start,
-				this.target,
-				this.guessedStates,
-				this.graph
-			);
-		}
 		this.saveDailyProgress();
 	}
 
-	// Function to change the "always show distance" setting (practice only)
-	setAlwaysShowDistance(always: boolean) {
-		this.alwaysShowDistance = always;
-		savePracticeDistance(always);
+	// Function to take the shapes away once they're named or don't help any more
+	private updateHintStates() {
+		this.hintStates = isGameOver(this.status.status)
+			? []
+			: keepHintStates(this.hintStates, this.start, this.target, this.guessedStates, this.graph);
 	}
 
 	// Function to save today's daily progress (practice is never saved)
@@ -274,8 +253,7 @@ class JournyGame {
 			guessCount: this.guessedStates.length,
 			won: isWin(this.status.status),
 			// only added when a hint was used, so a game without hints is saved exactly as before
-			...(this.hintsUsed > 0 && { hintsUsed: this.hintsUsed }),
-			...(this.fogLiftedFrom && { fogLiftedFrom: this.fogLiftedFrom })
+			...(this.hintsUsed > 0 && { hintsUsed: this.hintsUsed, hintStates: this.hintStates })
 		});
 	}
 

@@ -1,4 +1,4 @@
-// the text the share button copies (v1 format, plus one 💡 per hint)
+// the text the share button copies (v1 format, plus a 💡 for the hint)
 
 import type { GuessScore } from './rules';
 import { MAX_HINTS } from './hints';

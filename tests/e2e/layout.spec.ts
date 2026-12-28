@@ -32,6 +32,7 @@ async function findOverflow(root: Locator): Promise<string[]> {
 		const problems: string[] = [];
 		for (const el of [element, ...element.querySelectorAll('*')] as HTMLElement[]) {
 			if (el instanceof SVGElement || el.offsetParent === null) continue; // svg / hidden
+			if (el.classList.contains('sr-only')) continue; // only for screen readers, 1px on purpose
 			const { display, overflowX } = getComputedStyle(el);
 			// inline text has no box of its own (firefox reports its width as 0). if it's too
 			// wide, the block around it is reported instead
@@ -87,21 +88,14 @@ for (const width of [320, 375]) {
 			}
 		});
 
-		test('f3: the hints fit', async ({ page }) => {
+		test('f3: the hint fits', async ({ page }) => {
 			await openDaily(page);
 			await guess(page, 'North Carolina');
 			await guess(page, 'South Carolina');
-			const hint = page.getByRole('button', { name: 'hint', exact: true });
-			const fits = async () => {
-				await expectNoSidewaysScroll(page);
-				expect(await findOverflow(page.locator('body'))).toEqual([]);
-			};
-			for (let used = 0; used < 2; used++) {
-				await hint.click();
-				await fits();
-				await page.getByRole('button', { name: 'use hint' }).click();
-				await fits();
-			}
+			await page.getByRole('button', { name: 'hint', exact: true }).click();
+			await expect(page.locator('[data-testid="map-hint"] path')).toHaveCount(2);
+			await expectNoSidewaysScroll(page);
+			expect(await findOverflow(page.locator('body'))).toEqual([]);
 		});
 
 		test('the postcard and the stats dialog fit after a 100% win', async ({ page }) => {

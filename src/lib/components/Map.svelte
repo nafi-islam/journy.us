@@ -6,7 +6,7 @@
 	import { routePath } from '#lib/map/routes.ts';
 	import { game } from '#lib/game.svelte.ts';
 
-	type Role = 'start' | 'target' | 'guess' | 'missed' | 'fog' | 'unplayed' | 'hidden';
+	type Role = 'start' | 'target' | 'guess' | 'missed' | 'unplayed' | 'hidden';
 
 	// each kind of state is hatched at its own angle, so they differ by more than color
 	const hatches = [
@@ -24,14 +24,12 @@
 		if (game.practiceMode) return 'unplayed';
 		// after the game, states on the best route that were never guessed appear without shading
 		if (game.bestRoute?.includes(name)) return 'missed';
-		// "lift the fog" outlines states without naming them
-		if (game.fogStates.includes(name)) return 'fog';
 		return 'hidden';
 	}
 
 	// Function to get a state's fill. small states use the same shading with finer lines
 	function fillOf(state: MapState, role: Role): string {
-		if (role === 'missed' || role === 'fog') return 'none';
+		if (role === 'missed') return 'none';
 		return `url(#hatch-${role}${state.mark ? '-fine' : ''})`;
 	}
 
@@ -39,9 +37,10 @@
 		mapStates
 			.map((state) => ({ ...state, role: roleOf(state.name) }))
 			.filter((state) => state.role !== 'hidden')
-			// the hint's lighter outlines go under the pencil ones, so shared borders stay dark
-			.sort((a, b) => Number(b.role === 'fog') - Number(a.role === 'fog'))
 	);
+
+	// the two unnamed shapes of a hint, drawn on top so they also stand out on the practice map
+	const hintShapes = $derived(mapStates.filter((state) => game.hintStates.includes(state.name)));
 
 	// the start and target marks. small states get theirs beside them, on a short line
 	const marks = $derived(
@@ -70,9 +69,9 @@
 	$effect(() => {
 		if (game.revealing) frame.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 	});
-	// the same when "lift the fog" outlines states
+	// the same when a hint is used
 	$effect(() => {
-		if (game.fogLiftedFrom) frame.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+		if (game.hintsUsed > 0) frame.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 	});
 
 	// Function to skip the route drawing with a tap or a key. buttons and links still do their own job
@@ -160,9 +159,21 @@
 					<path
 						d={state.path}
 						pathLength="1"
-						stroke={state.role === 'fog' ? 'var(--map-fog)' : undefined}
 						stroke-width={state.mark ? 1.4 : 2.2}
 						class={drawClass}
+					/>
+				{/each}
+			</g>
+
+			<!-- the hint: two shapes, drawn the same way so they don't say which one helps -->
+			<g data-testid="map-hint" stroke="var(--map-hint)" fill="var(--map-hint-fill)">
+				{#each hintShapes as state (state.name)}
+					<path
+						d={state.path}
+						pathLength="1"
+						fill-opacity="0.6"
+						stroke-width={state.mark ? 2.4 : 3.5}
+						class="animate-draw"
 					/>
 				{/each}
 			</g>
