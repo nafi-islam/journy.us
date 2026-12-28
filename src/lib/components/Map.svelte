@@ -269,8 +269,9 @@
 
 			<!-- start (A) and target (flag) marks: they differ by shape, not only by color -->
 			{#each marks as { name, center, mark, isStart } (name)}
-				<!-- zoomed in, a mark beside its state moves closer too -->
-				{@const [x, y] = center.map((c, i) => c + ((mark?.[i] ?? c) - c) * k)}
+				<!-- zoomed in, a mark beside its state moves closer too, and never past the right edge -->
+				{@const [markX, y] = center.map((c, i) => c + ((mark?.[i] ?? c) - c) * k)}
+				{@const x = Math.min(markX, view.x + view.width - 36 * k)}
 				{@const color = isStart ? 'var(--map-start)' : 'var(--map-target)'}
 				<g data-testid={isStart ? 'start-mark' : 'target-mark'}>
 					{#if mark}

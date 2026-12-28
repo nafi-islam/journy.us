@@ -177,7 +177,7 @@ every edge must be listed in both directions. the graph must stay connected (tes
   adjacency list). used for the win check and the "shortest route" text.
 - `findAllShortestPaths(start, target, graph?)` — every shortest path. used for scoring.
 - `getRandomStatePair()` (`engine/practice.ts`) — practice puzzle with 2–5 states in between.
-- `getRegionStatePair(region)` — a puzzle inside one region (1–4 in between), on the region's own map
+- `getRegionStatePair(region)` — a puzzle inside one region (2–4 in between), on the region's own map
   (`game.graph`). every pair is played once per visit before one comes back.
 
 ### rules (`evaluateGame` in `engine/rules.ts`)

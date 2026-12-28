@@ -11,7 +11,7 @@
 	<!-- aria-disabled (not disabled) keeps the keyboard focus here after using it -->
 	<button
 		type="button"
-		class="btn preset-tonal font-note text-lg btn-sm aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+		class="-mt-3 btn preset-tonal font-note text-lg btn-sm aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
 		aria-disabled={!game.canUseHint}
 		onclick={() => game.useHint()}
 	>

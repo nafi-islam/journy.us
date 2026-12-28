@@ -47,14 +47,15 @@ export function getRegionGraph(choice: RegionChoice): StatesGraph {
 	);
 }
 
-// Function to list every puzzle of a region: each pair once, with at least one state in between
+// Function to list every puzzle of a region: each pair once, with at least two states in
+// between (like the whole map). one is too easy when the region is zoomed in
 export function getRegionPool(region: Region): [string, string][] {
 	const graph = getRegionGraph(region);
 	const states = regions[region];
 	return states.flatMap((start, i) =>
 		states
 			.slice(i + 1)
-			.filter((target) => findShortestPath(start, target, graph)!.length > 2)
+			.filter((target) => findShortestPath(start, target, graph)!.length > 3)
 			.map((target): [string, string] => [start, target])
 	);
 }

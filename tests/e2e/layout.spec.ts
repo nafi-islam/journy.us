@@ -102,7 +102,7 @@ for (const width of [320, 375]) {
 			await openDaily(page);
 			await toggleGameMode(page);
 			for (const region of ['all', 'northeast']) {
-				await page.getByTestId('region-picker').selectOption(region);
+				await page.getByTestId('region-picker').getByText(region, { exact: true }).click();
 				await expectNoSidewaysScroll(page);
 				expect(await findOverflow(page.locator('body'))).toEqual([]);
 			}

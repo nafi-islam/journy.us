@@ -19,17 +19,17 @@
 	<!-- Prompt -->
 	<Prompt />
 
+	<!-- Practice region -->
+	<RegionPicker />
+
 	<!-- Map -->
 	<Map />
 
 	<!-- Guess Input -->
 	<GuessInput />
 
-	<!-- Hints (opt in) and the practice region -->
-	<div class="-mt-3 flex items-center justify-center gap-3">
-		<Hints />
-		<RegionPicker />
-	</div>
+	<!-- Hints (opt in) -->
+	<Hints />
 
 	<!-- Guesses -->
 	<Guesses />

@@ -18,14 +18,15 @@ the four [u.s. census bureau regions](https://www2.census.gov/geo/pdfs/maps-data
 which cover all 48 states exactly once. delaware and maryland officially count as south, which the ui
 mentions once.
 
-| region    | states | puzzles | states in between (1 / 2 / 3 / 4) |
-| --------- | ------ | ------- | --------------------------------- |
-| northeast | 9      | 23      | 14 / 7 / 2 / 0                    |
-| midwest   | 12     | 45      | 23 / 16 / 6 / 0                   |
-| south     | 16     | 92      | 36 / 34 / 18 / 4                  |
-| west      | 11     | 35      | 24 / 10 / 1 / 0                   |
+| region    | states | puzzles | states in between (2 / 3 / 4) |
+| --------- | ------ | ------- | ----------------------------- |
+| northeast | 9      | 9       | 7 / 2 / 0                     |
+| midwest   | 12     | 22      | 16 / 6 / 0                    |
+| south     | 16     | 56      | 34 / 18 / 4                   |
+| west      | 11     | 11      | 10 / 1 / 0                    |
 
-counts are pairs, ignoring direction, computed with the real graph.
+counts are pairs, ignoring direction, computed with the real graph. pairs with a single state in between
+are left out: the first build had them and they were too easy (owner feedback, 2026-12-27).
 
 ## requirements
 
@@ -33,6 +34,8 @@ counts are pairs, ignoring direction, computed with the real graph.
 
 **f4-r1 pick a region.** in practice, choose all, northeast, midwest, south or west.
 
+- [x] all five choices are visible in a row right above the map they change (a dropdown under the guess box
+      felt out of place)
 - [x] visible only in practice; the default is all, which behaves exactly like today
 - [x] changing it starts a new puzzle right away; the choice is remembered on this device
 

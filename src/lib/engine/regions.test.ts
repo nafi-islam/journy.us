@@ -21,17 +21,17 @@ describe('f4: the regions', () => {
 		expect(getRegionGraph('all')).toBe(statesGraph);
 	});
 
-	// puzzles with 1, 2, 3 and 4 states in between (the table in the spec)
+	// puzzles with 2, 3 and 4 states in between (the table in the spec)
 	it.each([
-		['northeast', [14, 7, 2, 0]],
-		['midwest', [23, 16, 6, 0]],
-		['south', [36, 34, 18, 4]],
-		['west', [24, 10, 1, 0]]
+		['northeast', [7, 2, 0]],
+		['midwest', [16, 6, 0]],
+		['south', [34, 18, 4]],
+		['west', [10, 1, 0]]
 	] as const)('f4-r2: %s has the right puzzles', (region, counts) => {
 		const between = getRegionPool(region).map(([start, target]) =>
 			countStatesBetween(start, target, getRegionGraph(region))
 		);
-		expect([1, 2, 3, 4].map((n) => between.filter((b) => b === n).length)).toEqual(counts);
+		expect([2, 3, 4].map((n) => between.filter((b) => b === n).length)).toEqual(counts);
 		expect(between).toHaveLength(counts.reduce<number>((a, b) => a + b, 0));
 	});
 
