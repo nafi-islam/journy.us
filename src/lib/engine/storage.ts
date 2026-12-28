@@ -18,6 +18,8 @@ export interface DailyProgress {
 	guessCount: number;
 	won: boolean;
 	resultSeen?: boolean; // v2: the result modal was already shown (no replay on reload)
+	hintsUsed?: number; // v3: only saved once a hint is used
+	hintStates?: string[]; // v3: the shapes the hint still shows
 }
 
 // Function to read a json value from localStorage without ever throwing

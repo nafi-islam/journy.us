@@ -133,7 +133,7 @@ preview, so any stage is a safe place to return to.
 the v2-era plan was checked against the real engine and map while writing these specs. four rules
 changed:
 
-1. **hint 2 is "lift the fog", not a compass.** the daily map already draws the start and the target
+1. **the hint shows shapes, not a compass.** the daily map already draws the start and the target
    in their real positions, so an arrow toward the target tells players nothing new. (f3)
 2. **the twist's "avoid" state must sit on every shortest route.** with the old rule only 637 of
    2,791 candidate puzzles actually forced a longer route. (f5)
@@ -144,11 +144,12 @@ changed:
 
 ## 11. decisions
 
-| #   | question                   | answer (owner, 2026-12-26)                      |
-| --- | -------------------------- | ----------------------------------------------- |
-| q1  | stages or all at once?     | four stages, kept off `main` until all are done |
-| q2  | compass or "lift the fog"? | lift the fog                                    |
-| q3  | share marker               | option a: one 💡 per hint                       |
-| q4  | vercel plan and visitors   | hobby; 22 visitors a month, goal at least 100   |
-| q5  | webkit + firefox download  | approved, done                                  |
-| q6  | which map direction?       | **open**: after the m1 mockups                  |
+| #   | question                               | answer (owner, 2026-12-26)                      |
+| --- | -------------------------------------- | ----------------------------------------------- |
+| q1  | stages or all at once?                 | four stages, kept off `main` until all are done |
+| q2  | compass or "lift the fog"?             | lift the fog                                    |
+| q5  | which hint, and how many? (2026-12-27) | "a fork in the road", one per daily             |
+| q3  | share marker                           | option a: a 💡 for the hint                     |
+| q4  | vercel plan and visitors               | hobby; 22 visitors a month, goal at least 100   |
+| q5  | webkit + firefox download              | approved, done                                  |
+| q6  | which map direction?                   | **open**: after the m1 mockups                  |

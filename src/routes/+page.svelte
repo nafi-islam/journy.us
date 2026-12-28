@@ -3,6 +3,7 @@
 	import Prompt from '#lib/components/Prompt.svelte';
 	import Map from '#lib/components/Map.svelte';
 	import GuessInput from '#lib/components/GuessInput.svelte';
+	import Hints from '#lib/components/Hints.svelte';
 	import Guesses from '#lib/components/Guesses.svelte';
 	import About from '#lib/components/About.svelte';
 	import { game } from '#lib/game.svelte.ts';
@@ -22,6 +23,9 @@
 
 	<!-- Guess Input -->
 	<GuessInput />
+
+	<!-- Hints (opt in) -->
+	<Hints />
 
 	<!-- Guesses -->
 	<Guesses />

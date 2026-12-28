@@ -1,21 +1,16 @@
 <script lang="ts">
 	// past guesses with the guess guide (🟩 on a shortest path, 🟧 next to one, 🟥 out of the way)
 	import { findAllShortestPaths } from '#lib/engine/search.ts';
-	import { getGuessScore, type GuessScore } from '#lib/engine/rules.ts';
+	import { getGuessScore } from '#lib/engine/rules.ts';
+	import { guessIcons } from '#lib/engine/share.ts';
 	import { game } from '#lib/game.svelte.ts';
-
-	const iconMap: Record<GuessScore, string> = {
-		green: '🟩',
-		orange: '🟧',
-		red: '🟥'
-	};
 
 	const allShortestPaths = $derived(findAllShortestPaths(game.start, game.target, game.graph));
 
 	const labeledGuesses = $derived(
 		game.guessedStates.map((guess) => ({
 			guess,
-			icon: iconMap[getGuessScore(guess, allShortestPaths, game.graph)]
+			icon: guessIcons[getGuessScore(guess, allShortestPaths, game.graph)]
 		}))
 	);
 </script>

@@ -7,6 +7,7 @@ import { evaluateGame, isGameOver, isWin, type GameEvaluation } from './engine/r
 import { checkGuess, type GuessCheck } from './engine/game.ts';
 import { getRandomStatePair } from './engine/practice.ts';
 import { findGuessedRoute } from './engine/search.ts';
+import { findHintStates, keepHintStates, MAX_HINTS, readUsedHints } from './engine/hints.ts';
 import { getGeneratedPuzzle, getTodayKey, type DailyPuzzle } from './engine/daily.ts';
 import {
 	ensureStorageVersion,
@@ -53,6 +54,10 @@ class JournyGame {
 	showPractice = $state(false);
 	showPlayAgain = $state(false);
 
+	// hints used in this game (spec f3), and the unnamed states a hint is showing on the map
+	hintsUsed = $state(0);
+	hintStates = $state.raw<string[]>([]);
+
 	// which dialog is open (the daily postcard, stats, settings, help or the practice result)
 	dialog = $state<DialogName>(null);
 
@@ -66,6 +71,13 @@ class JournyGame {
 
 	// the daily is finished and we're not in practice: the main button offers practice
 	hasPlayedToday = $derived(this.showPractice && !this.practiceMode);
+
+	// a hint can be used now. a new one waits until the shapes on the map are gone
+	canUseHint = $derived(
+		this.status.status === 'playing' &&
+			this.hintStates.length === 0 &&
+			(this.practiceMode || this.hintsUsed < MAX_HINTS)
+	);
 
 	// the routes drawn on the map when the game is over
 	// your route is null when the guesses never connected. the best one is null when yours is as short
@@ -142,6 +154,11 @@ class JournyGame {
 
 		this.guessedStates = todayProgress?.guessedStates ?? [];
 
+		const hints = readUsedHints(todayProgress, this.graph);
+		this.hintsUsed = hints.hintsUsed;
+		this.hintStates = hints.hintStates;
+		this.updateHintStates();
+
 		// the result modal was already shown for today's daily, don't replay it
 		this.resultShownDaily = !!todayProgress?.resultSeen;
 
@@ -163,6 +180,8 @@ class JournyGame {
 		this.start = start;
 		this.target = target;
 		this.guessedStates = [];
+		this.hintsUsed = 0;
+		this.hintStates = [];
 		this.resultShownPractice = false;
 	}
 
@@ -201,11 +220,28 @@ class JournyGame {
 		if (!check.ok) return check;
 
 		this.guessedStates = [...this.guessedStates, check.state];
+		this.updateHintStates();
 		this.saveDailyProgress();
 
 		if (isGameOver(this.status.status)) this.onGameOver();
 
 		return check;
+	}
+
+	// Function to use a hint: two shapes appear on the map, and only one of them helps
+	useHint() {
+		if (!this.canUseHint) return;
+
+		this.hintStates = findHintStates(this.start, this.target, this.guessedStates, this.graph);
+		this.hintsUsed++;
+		this.saveDailyProgress();
+	}
+
+	// Function to take the shapes away once they're named or don't help any more
+	private updateHintStates() {
+		this.hintStates = isGameOver(this.status.status)
+			? []
+			: keepHintStates(this.hintStates, this.start, this.target, this.guessedStates, this.graph);
 	}
 
 	// Function to save today's daily progress (practice is never saved)
@@ -215,7 +251,9 @@ class JournyGame {
 		saveDailyProgress(this.daily.dateKey, {
 			guessedStates: this.guessedStates,
 			guessCount: this.guessedStates.length,
-			won: isWin(this.status.status)
+			won: isWin(this.status.status),
+			// only added when a hint was used, so a game without hints is saved exactly as before
+			...(this.hintsUsed > 0 && { hintsUsed: this.hintsUsed, hintStates: this.hintStates })
 		});
 	}
 
@@ -227,7 +265,8 @@ class JournyGame {
 			won: isWin(this.status.status),
 			guessCount: this.guessedStates.length,
 			shortestPathLength: this.status.optimalGuesses,
-			isDaily: true
+			isDaily: true,
+			...(this.hintsUsed > 0 && { hintsUsed: this.hintsUsed })
 		});
 		this.resultsVersion++;
 	}

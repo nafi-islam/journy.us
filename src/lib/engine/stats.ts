@@ -2,12 +2,13 @@
 
 import { daysBetween } from './dates';
 
-// one finished daily, stored in localStorage under journyStats (v1 shape, do not change)
+// one finished daily, stored in localStorage under journyStats (v1 shape, only add optional fields)
 export interface DailyResult {
 	won: boolean;
 	guessCount: number;
 	shortestPathLength: number;
 	isDaily: boolean;
+	hintsUsed?: number; // v3: only saved when a hint was used. it never changes the stats
 }
 
 export type StatsHistory = Record<string, DailyResult>;

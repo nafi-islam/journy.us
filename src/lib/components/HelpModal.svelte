@@ -62,6 +62,10 @@
 			<span class="font-semibold text-secondary-600-400">target state</span>.
 		</p>
 		<p>You have a limited number of guesses – use them wisely!</p>
+		<p>
+			Stuck? You get one 💡 hint a day. It sketches two states on the map, and only one of them
+			helps. It doesn't cost a guess, but it adds a 💡 to your share.
+		</p>
 		<p class="text-sm opacity-70">
 			States are neighbors when they share a border line. Corners don't count (the four corners only
 			touch at a point).

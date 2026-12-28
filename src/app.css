@@ -50,6 +50,8 @@
 	--map-unplayed: #a9b3b8;
 	--map-yours: #d3302f;
 	--map-best: #2f56b0;
+	--map-hint: #b3261e;
+	--map-hint-fill: #fff3b8;
 }
 :root.dark {
 	--map-paper: #232b30;
@@ -62,6 +64,8 @@
 	--map-unplayed: #5f6d75;
 	--map-yours: #ff7070;
 	--map-best: #a9c7ff;
+	--map-hint: #ff8a80;
+	--map-hint-fill: #4a4320;
 }
 
 /* explicit page colors for light and dark. safari on ios 26 tints the status bar from the page

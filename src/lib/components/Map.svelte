@@ -39,6 +39,9 @@
 			.filter((state) => state.role !== 'hidden')
 	);
 
+	// the two unnamed shapes of a hint, drawn on top so they also stand out on the practice map
+	const hintShapes = $derived(mapStates.filter((state) => game.hintStates.includes(state.name)));
+
 	// the start and target marks. small states get theirs beside them, on a short line
 	const marks = $derived(
 		mapStates
@@ -65,6 +68,10 @@
 	let frame: HTMLElement;
 	$effect(() => {
 		if (game.revealing) frame.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+	});
+	// the same when a hint is used
+	$effect(() => {
+		if (game.hintsUsed > 0) frame.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 	});
 
 	// Function to skip the route drawing with a tap or a key. buttons and links still do their own job
@@ -154,6 +161,19 @@
 						pathLength="1"
 						stroke-width={state.mark ? 1.4 : 2.2}
 						class={drawClass}
+					/>
+				{/each}
+			</g>
+
+			<!-- the hint: two shapes, drawn the same way so they don't say which one helps -->
+			<g data-testid="map-hint" stroke="var(--map-hint)" fill="var(--map-hint-fill)">
+				{#each hintShapes as state (state.name)}
+					<path
+						d={state.path}
+						pathLength="1"
+						fill-opacity="0.6"
+						stroke-width={state.mark ? 2.4 : 3.5}
+						class="animate-draw"
 					/>
 				{/each}
 			</g>
