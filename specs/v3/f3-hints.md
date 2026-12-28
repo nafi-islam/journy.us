@@ -1,6 +1,6 @@
 # f3: hints
 
-status: built, owner to check · size: s · stage 2 · depends on: f1 (fog)
+status: rebuilt as "a fork in the road", owner to check · size: s · stage 2 · depends on: f1 (fog)
 
 ## why
 
@@ -11,67 +11,76 @@ to go next.
 
 - as a daily regular who is stuck, i want a nudge so that i can finish and keep my streak.
 - as a purist, i want hints to stay out of my way so that the game is the same as always.
-- as someone comparing results, i want to see that a friend used hints so that it's fair.
+- as someone comparing results, i want to see that a friend used a hint so that it's fair.
 
-## the hints
+## the hint: a fork in the road
 
-| order | hint             | what it does                                                                                     |
-| ----- | ---------------- | ------------------------------------------------------------------------------------------------ |
-| 1     | **how far?**     | every guess, past and future, shows its distance to the target: "3 away"                         |
-| 2     | **lift the fog** | shows the unnamed outlines of every state bordering your furthest point on the way to the target |
+one tap on 💡 sketches **two unnamed shapes** on the map, next to where the player is. one helps, the other
+is a tempting neighbor that doesn't. the player still has to name them and choose.
 
-**why not the compass?** the daily map already shows where the target is, so an arrow pointing at it adds
-nothing. lifting the fog shows shapes the player can't see, fits the theme, and still leaves them to name
-the state. it differs from travle, which offers the next outline, all outlines, or initials.
+- **one per daily**, so when to use it is a decision. practice has as many as you like, one at a time.
+- **no steps and no words**: no confirm panel, no levels, no messages.
 
-"furthest point" = among the start and the guesses connected to it, the state closest to the target.
-ties go to the most recent guess. most states have 3 to 6 neighbors, so the hint narrows the choice without
-giving the answer (the exception is maine, which has a single neighbor).
+### what we tried first (owner feedback, 2026-12-27)
+
+| version                                      | why it was dropped                                           |
+| -------------------------------------------- | ------------------------------------------------------------ |
+| "how far?", then "lift the fog" (built)      | clunky, lackluster                                           |
+| pick your hint / ask a local / shine a light | clunky / linear and chatty / hard on a phone                 |
+| a fork in the road, three per puzzle         | too easy: two already cover most of a route of 3 to 5 states |
 
 ## requirements
 
 ### p0
 
-**f3-r1 opt in.** a 💡 button near the guess input. nothing about hints shows until it is pressed.
+**f3-r1 opt in.** a 💡 button under the guess input. it shows the shapes right away, then is greyed out. it is
+hidden once the game is over.
 
-- given a game in progress, when 💡 is pressed, then the next hint is described with a confirm step, so
-  nobody uses one by accident
-- [ ] at most 2 per daily, in order; hidden once the game is over
-- [ ] hint 1 needs at least one guess first; before that the button explains why
+**f3-r2 where the shapes appear.** next to the latest guess that is on a shortest way to finish, counting
+every state already named as free. towards the target first; if that side is done, back towards the start.
+with no useful guess, next to the start.
 
-**f3-r2 how far.** distance = borders to cross to reach the target. next to it = "1 away".
+- given utah to tennessee, when nebraska is guessed and 💡 is pressed, then missouri and iowa appear
+- given montana is guessed after nebraska, then it is still missouri and iowa: montana doesn't help
+- [ ] the hint works before the first guess
 
-**f3-r3 lift the fog.** outlines appear on the map, with no names in the page or for screen readers.
+**f3-r3 a fair decoy.** the neighbor with the fewest states to go; a tie goes to the closest on the map.
 
-- [ ] the outlines stay for the rest of the game but do not move with later guesses
-- [ ] the start, target and guessed states are never re-outlined
-- [ ] a line under the guess input says the count and the state: "5 unnamed states border ohio". it takes
-      the focus, so screen readers hear it
-- [ ] the outlines go away when the game ends, so they are never confused with the best route's states
+- [ ] it never scores 🟩 (it isn't on any shortest route of the puzzle)
+- [ ] if no neighbor fits, both shapes help, or there is only one shape (always when starting in maine)
 
-**f3-r4 no guess cost.** hints don't use a guess, change win rules, streaks or the distribution.
+**f3-r4 the shapes after a guess.** a named shape becomes a normal guess. the other one stays while it can
+still help, and goes away when it can't. all of them go away when the game ends.
 
-**f3-r5 honest share.** the first line gets one 💡 per hint; without hints it is exactly today's text.
+**f3-r5 no guess cost.** hints don't use a guess, change win rules, streaks or the distribution.
+
+**f3-r6 honest share.** the first line gets a 💡; without a hint it is exactly today's text.
 
 ```
-journy #629 4/6 💡💡
+journy #629 4/6 💡
 🟩🟧🟩🟩
 https://www.journy.us/
 ```
 
-this needs no explaining and matches the emoji row. with a maximum of two, it never gets long.
+**f3-r7 saved.** a reload keeps the hint used and its shapes.
 
-**f3-r6 saved.** a reload keeps the hints used and what they showed.
+- [ ] optional `hintsUsed` and `hintStates` on today's progress, optional `hintsUsed` on the result. a game
+      without hints is saved exactly as before, and damaged values count as not used
 
-- [ ] optional `hintsUsed` and `fogLiftedFrom` on today's progress, optional `hintsUsed` on the result. a game without
-      hints is saved exactly as before, and damaged values count as not used
+**f3-r8 no names.** the shapes have no names in the page. screen readers hear that they appeared.
 
 ### p1
 
-- **f3-r7** practice: unlimited, no confirm step, plus a "always show distance" setting. lift the fog is
-  hidden there, since practice already shows the whole map.
+- **f3-r9** practice: unlimited, one hint at a time (the button is greyed out while shapes show).
+
+## known limits
+
+- a player who can't name either shape is still stuck until they guess something else.
+- an outline helps little without sight. a spoken hint would have to name or describe the state.
 
 ## test plan
 
-- unit: distance for all pairs; furthest point with none, some and disconnected guesses; share text for 0, 1, 2.
-- browser: full hint flow, reload in the middle, finished game, purist run identical to stage 1.
+- unit: which shapes for the examples above; over 465 dailies, one shape always helps and the decoy is never
+  green; when shapes stay or go; damaged saved data; share text.
+- browser: full hint flow, wrong choice, reload in the middle, finished game, practice, short phone, a run
+  without hints saved as before.
