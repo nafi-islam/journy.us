@@ -10,14 +10,8 @@
 	const patchNotes = [
 		{
 			version: 'v2.0.3',
-			date: 'december 26th, 2026',
-			description: 'security updates for the tools journy is built with'
-		},
-		{
-			version: 'v2.0.2',
-			date: 'december 26th, 2026',
-			description:
-				"the game keeps working when saved data is blocked or damaged, share only says copied when it really is, and there's a how to play guide below the game"
+			date: 'december 2026',
+			description: 'a how to play guide, sturdier saved games, and security updates'
 		},
 		{
 			version: 'v2.0.1',
@@ -69,6 +63,10 @@
 		<p>
 			In practice, hints are unlimited and you can pick a region to work on. They're the Census
 			Bureau's regions, so Delaware and Maryland are in the South.
+		</p>
+		<p>
+			Finish the daily to unlock the twist, a harder puzzle where one state is closed or you have to
+			make a stop. It has its own stats, and you can switch to it in settings.
 		</p>
 		<p class="text-sm opacity-70">
 			States are neighbors when they share a border line. Corners don't count (the four corners only

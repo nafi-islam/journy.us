@@ -7,6 +7,7 @@
  */
 
 import { getGeneratedPuzzle, getTodayKey } from '../src/lib/engine/daily';
+import { evaluateTwist, findTwistRoute, getTwist } from '../src/lib/engine/twist';
 import { addDays } from '../src/lib/engine/dates';
 
 // Function to read a --name value from the command line
@@ -37,6 +38,21 @@ for (let i = 0; i < days; i++) {
 			`${puzzle.start} -> ${puzzle.target}  (${puzzle.shortestPath.join(' -> ')})`
 		].join(' ')
 	);
+
+	// the twist of the same day (none before v3)
+	const twist = getTwist(dateKey);
+	if (twist.number > 0) {
+		const { optimalGuesses, maxGuesses } = evaluateTwist(twist, []);
+		const rule = twist.type === 'detour' ? `${twist.state} closed` : `stop in ${twist.state}`;
+		console.log(
+			[
+				'  twist   ',
+				`#${twist.number}`.padEnd(6),
+				`${optimalGuesses}/${maxGuesses}`.padEnd(8),
+				`${twist.start} -> ${twist.target}, ${rule}  (${findTwistRoute(twist).join(' -> ')})`
+			].join(' ')
+		);
+	}
 
 	dateKey = addDays(dateKey, 1);
 }

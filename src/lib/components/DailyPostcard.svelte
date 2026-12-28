@@ -18,6 +18,12 @@
 		void game.resultsVersion;
 		return daily ? (loadDailyProgress(daily.dateKey)?.guessedStates ?? []) : [];
 	});
+
+	// Function to go on to today's twist
+	function openTwist() {
+		game.closeDialog();
+		game.setMode('twist');
+	}
 </script>
 
 <Modal name="postcard" title="Challenge #{daily?.challengeNumber ?? ''}">
@@ -39,6 +45,7 @@
 
 		<div class="flex flex-wrap items-center justify-center gap-3">
 			<ShareButton today={daily.dateKey} {result} />
+			<button type="button" class="btn preset-tonal" onclick={openTwist}> Today's twist </button>
 			<button type="button" class="btn preset-tonal" onclick={() => (game.dialog = 'stats')}>
 				My stats
 			</button>

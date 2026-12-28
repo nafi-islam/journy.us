@@ -50,6 +50,8 @@
 	--map-unplayed: #a9b3b8;
 	--map-yours: #d3302f;
 	--map-best: #2f56b0;
+	--map-stop: #7b4bb0;
+	--map-closed: #b0306a;
 	--map-hint: #b3261e;
 	--map-hint-fill: #fff3b8;
 }
@@ -64,6 +66,8 @@
 	--map-unplayed: #5f6d75;
 	--map-yours: #ff7070;
 	--map-best: #a9c7ff;
+	--map-stop: #c9a6f5;
+	--map-closed: #f58fbb;
 	--map-hint: #ff8a80;
 	--map-hint-fill: #4a4320;
 }

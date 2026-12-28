@@ -85,7 +85,19 @@ test.describe('the map in both modes', () => {
 				probe.style.color = `var(--map-${name})`;
 				return getComputedStyle(probe).color;
 			};
-			const names = ['paper', 'pencil', 'fog', 'start', 'target', 'guess', 'yours', 'best', 'hint'];
+			const names = [
+				'paper',
+				'pencil',
+				'fog',
+				'start',
+				'target',
+				'guess',
+				'yours',
+				'best',
+				'hint',
+				'stop',
+				'closed'
+			];
 			const colors = Object.fromEntries(names.map((name) => [name, read(name)]));
 			probe.remove();
 			return colors;

@@ -52,7 +52,7 @@ export function createRandom(seed: number): () => number {
 }
 
 // Function to shuffle a copy of a list with a seeded random generator (fisher-yates)
-function seededShuffle<T>(items: T[], random: () => number): T[] {
+export function seededShuffle<T>(items: T[], random: () => number): T[] {
 	const copy = [...items];
 	for (let i = copy.length - 1; i > 0; i--) {
 		const j = Math.floor(random() * (i + 1));

@@ -1,7 +1,8 @@
 <script lang="ts">
 	// the postcard at the end of a game: a greeting from the target, both routes and one state fact.
-	// used by the daily (DailyPostcard) and practice (PracticeModal)
+	// used by the daily (DailyPostcard), the twist (TwistPostcard) and practice (PracticeModal)
 	import { onMount } from 'svelte';
+	import { countRouteStates } from '#lib/engine/search.ts';
 	import { mapStates } from '#lib/map/mapData.ts';
 	import type { FactPick } from '#lib/facts/pickFact.ts';
 	import type { StateFact } from '#lib/facts/stateFacts.ts';
@@ -15,13 +16,27 @@
 		bestRoute: string[];
 		stamp: string; // the text on the stamp, e.g. "#657"
 		factPick: FactPick;
+		stop?: string | null; // a scenic twist's stop, given like the start and the target
+		via?: string; // the twist's rule in the message, e.g. " around Missouri"
 	}
 
-	let { won, start, target, guessCount, yourRoute, bestRoute, stamp, factPick }: Props = $props();
+	let {
+		won,
+		start,
+		target,
+		guessCount,
+		yourRoute,
+		bestRoute,
+		stamp,
+		factPick,
+		stop = null,
+		via = ''
+	}: Props = $props();
 
 	const id = $props.id();
-	const best = $derived(bestRoute.length - 2);
-	const isBest = $derived(yourRoute?.length === bestRoute.length);
+	const count = (route: string[]) => countRouteStates(route, [start, target, stop ?? start]);
+	const best = $derived(count(bestRoute));
+	const isBest = $derived(yourRoute !== null && count(yourRoute) === best);
 
 	// the longest word in the target (plus the "!"), used to size the greeting
 	const longestWord = $derived(Math.max(...target.split(' ').map((word) => word.length)) + 1);
@@ -31,10 +46,10 @@
 
 	const message = $derived.by(() => {
 		if (!won)
-			return `you didn't make it from ${start} this time. the best route takes ${best} ${best === 1 ? 'state' : 'states'}.`;
+			return `you didn't make it from ${start}${via} this time. the best route takes ${best} ${best === 1 ? 'state' : 'states'}.`;
 		if (guessCount === best)
-			return `you made it from ${start} in ${guesses(best)}. nobody can do it in fewer!`;
-		return `you made it from ${start} in ${guesses(guessCount)}. the best possible is ${best}.`;
+			return `you made it from ${start}${via} in ${guesses(best)}. nobody can do it in fewer!`;
+		return `you made it from ${start}${via} in ${guesses(guessCount)}. the best possible is ${best}.`;
 	});
 
 	const routes = $derived([

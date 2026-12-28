@@ -14,6 +14,7 @@ export interface GuessContext {
 	guessed: string[];
 	status: GameStatusType;
 	graph?: StatesGraph;
+	stop?: string | null; // given in a scenic twist, so it can't be guessed
 }
 
 // Function to clean the user input
@@ -39,7 +40,8 @@ export function checkGuess(input: string, context: GuessContext): GuessCheck {
 	if (!(state in graph) && state in statesGraph) return { ok: false, reason: 'outside-map' };
 	if (!(state in graph)) return { ok: false, reason: 'invalid' };
 	if (guessed.includes(state)) return { ok: false, reason: 'duplicate' };
-	if (state === start || state === target) return { ok: false, reason: 'start-or-target' };
+	if ([start, target, context.stop].includes(state))
+		return { ok: false, reason: 'start-or-target' };
 
 	return { ok: true, state };
 }

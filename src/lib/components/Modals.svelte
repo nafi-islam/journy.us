@@ -3,6 +3,8 @@
 	// so the dialog code isn't part of the initial download
 	import DailyPostcard from './DailyPostcard.svelte';
 	import DailyChallengeModal from './DailyChallengeModal.svelte';
+	import TwistPostcard from './TwistPostcard.svelte';
+	import TwistStatsModal from './TwistStatsModal.svelte';
 	import PracticeModal from './PracticeModal.svelte';
 	import SettingsModal from './SettingsModal.svelte';
 	import HelpModal from './HelpModal.svelte';
@@ -10,6 +12,8 @@
 
 <DailyPostcard />
 <DailyChallengeModal />
+<TwistPostcard />
+<TwistStatsModal />
 <PracticeModal />
 <SettingsModal />
 <HelpModal />

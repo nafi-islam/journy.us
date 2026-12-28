@@ -14,8 +14,8 @@ you name the states in between to connect them, in as few guesses as possible.
 - the map is a **graph**: the lower 48 states are nodes, shared land borders are edges.
 - a **breadth-first search (bfs)** finds the shortest route(s). the shortest route sets the
   par ("optimal") and you get **optimal + 3** guesses.
-- two modes: the **daily challenge** (same puzzle for everyone, stats + streaks + emoji
-  share) and **practice** (unlimited random puzzles with the full map visible, for learning).
+- three modes: the **daily challenge** (same puzzle for everyone, stats + streaks + emoji
+  share), the **twist** (a harder second daily that opens after the first) and **practice** (unlimited random puzzles with the full map visible, for learning).
 - the feel is **wordle-esque**: one daily, simple input, shareable 🟩🟧🟥 result, vintage
   road-trip look, lowercase voice ("your journy today is...").
 
@@ -115,6 +115,7 @@ src/
       practice.ts         random practice puzzles, whole map or one region
       regions.ts          the four census regions: their map and puzzles (spec f4)
       daily.ts            today's daily (seeded generator)
+      twist.ts            the twist daily: detours and scenic routes, its picker and rules (spec f5)
       dates.ts            date keys, day math, challenge numbers
       stats.ts            played / win % / streaks / distribution (computeStats)
       storage.ts          localStorage (journyStats, journyDailyStats, version)
@@ -134,12 +135,15 @@ src/
       GuessInput.svelte     autocomplete (Combobox) + guess / practice / play again button
       Hints.svelte          the 💡 button: one hint a day, unlimited in practice
       RegionPicker.svelte   practice on all states or one region
+      ChoiceRow.svelte      a row of choices (skeleton SegmentedControl): game mode, region
       Guesses.svelte        guess chips with 🟩🟧🟥
       Modal.svelte          shared dialog frame (skeleton Dialog)
       Modals.svelte         all modals, loaded lazily after the first paint
       DailyChallengeModal.svelte  stats, today's result, share
+      StatsOverview.svelte  played, win rate, streaks, distribution (daily and twist)
       Postcard.svelte       the end-of-game postcard: greeting, routes and a state fact
       DailyPostcard.svelte  the daily's postcard, share and a way to the stats
+      TwistPostcard / TwistStatsModal  the twist's result and its own stats
       PracticeModal.svelte  the practice postcard, play again
       ShareButton.svelte    copies the daily result as text
       About.svelte          how to play + questions below the game (the text search engines read)
@@ -228,6 +232,21 @@ never change `DAILY_SALT`, the pool rules or the shuffle after release: that wou
 every player's daily. `daily.test.ts` pins a few dates to catch accidents. preview upcoming
 puzzles with `npm run puzzles -- --from YYYY-MM-DD --days N`.
 
+### the twist (`engine/twist.ts`)
+
+a second daily that opens once the main one is finished (won or lost). it takes turns between two rules:
+
+- **detour** (637 puzzles): one state is closed. it's on every shortest route, so there is always a longer way
+  around. it's the normal game on a graph without that state.
+- **scenic route** (3,370): the guesses also have to connect a given stop that is 1–2 states out of the way. par is
+  the fewest states that connect all three (`countToConnect` in `search.ts`).
+
+`getTwist(date)` goes through every day since the start and takes the next one from a seeded shuffle that keeps
+pairs 60 days apart, the closed state or stop 7 days apart, and never uses that day's daily. twist #1 is
+**2027-01-01**. never change `TWIST_SALT`, the lists or the picking after release; `twist.test.ts` pins two years.
+
+`game.mode` is `'daily' | 'twist' | 'practice'`. the twist has its own storage keys and never touches the daily's stats.
+
 ### share text
 
 ```
@@ -236,6 +255,7 @@ journy #553 3/6
 https://www.journy.us/
 ```
 
+the twist says which one it is: `journy detour #12 4/7` or `journy scenic #13 5/7`.
 with a hint, the first line ends with a 💡 (`journy #553 3/6 💡`).
 
 ### the hint (`engine/hints.ts`)
@@ -260,6 +280,7 @@ everything (verified by running v1 against v2-written storage). all access goes 
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `journyStats`                                     | `{ [date]: { won, guessCount, shortestPathLength, isDaily: true, hintsUsed? } }` — one entry per finished daily                               |
 | `journyDailyStats`                                | `{ [date]: { guessedStates: string[], guessCount, won, resultSeen?, hintsUsed?, hintStates? } }` — today's daily (older dates pruned on load) |
+| `journyTwistStats`, `journyTwistProgress`         | the same shapes as the two above, for the twist (v3)                                                                                          |
 | `journySettings`                                  | `{ practiceRegion? }` — the region picked for practice (v3)                                                                                   |
 | `journyStorageVersion`                            | `2` — added in v2 for future migrations                                                                                                       |
 | `modeCurrent`, `modeUserPrefers`, `modeOsPrefers` | skeleton v2 light / dark preference (json booleans, `true` = light)                                                                           |

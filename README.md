@@ -6,6 +6,7 @@ Try the game [here](https://www.journy.us/)!
 
 ## ⭐️ Features
 
+- **Twist Daily**: A harder second puzzle each day, with a closed state or a stop to make
 - **Game Modes**: Choose between a daily challenge or practice mode, on the whole map or one region
 - **Endless Daily Challenges**: A new puzzle every day at your local midnight, the same puzzle for everyone
 - **Daily Statistics Tracking**: Players can follow their progress day by day through games played, win rate, and their streak

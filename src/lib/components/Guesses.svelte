@@ -2,10 +2,15 @@
 	// past guesses with the guess guide (🟩 on a shortest path, 🟧 next to one, 🟥 out of the way)
 	import { findAllShortestPaths } from '#lib/engine/search.ts';
 	import { getGuessScore } from '#lib/engine/rules.ts';
+	import { findTwistPaths } from '#lib/engine/twist.ts';
 	import { guessIcons } from '#lib/engine/share.ts';
 	import { game } from '#lib/game.svelte.ts';
 
-	const allShortestPaths = $derived(findAllShortestPaths(game.start, game.target, game.graph));
+	const allShortestPaths = $derived(
+		game.mode === 'twist' && game.twist
+			? findTwistPaths(game.twist)
+			: findAllShortestPaths(game.start, game.target, game.graph)
+	);
 
 	const labeledGuesses = $derived(
 		game.guessedStates.map((guess) => ({

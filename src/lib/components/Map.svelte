@@ -8,19 +8,22 @@
 	import { frameStates, wholeMap } from '#lib/map/view.ts';
 	import { game } from '#lib/game.svelte.ts';
 
-	type Role = 'start' | 'target' | 'guess' | 'missed' | 'unplayed' | 'context' | 'hidden';
+	type Role =
+		'start' | 'target' | 'stop' | 'closed' | 'guess' | 'missed' | 'unplayed' | 'context' | 'hidden';
 
 	// each kind of state is hatched at its own angle, so they differ by more than color
 	const hatches = [
 		{ role: 'start', color: 'var(--map-start)', angle: 45, width: 4, tint: 0.2 },
 		{ role: 'target', color: 'var(--map-target)', angle: -45, width: 4, tint: 0.2 },
 		{ role: 'guess', color: 'var(--map-guess)', angle: 20, width: 4, tint: 0.2 },
+		{ role: 'stop', color: 'var(--map-stop)', angle: 0, width: 4, tint: 0.2 },
+		{ role: 'closed', color: 'var(--map-closed)', angle: 90, width: 4, tint: 0.2 },
 		{ role: 'unplayed', color: 'var(--map-unplayed)', angle: 70, width: 1.2, tint: 0.08 }
 	];
 
 	// the part of the map in the frame. k keeps lines and marks the same size when it's zoomed in
 	const view = $derived(
-		game.practiceMode && game.practiceRegion !== 'all'
+		game.mode === 'practice' && game.practiceRegion !== 'all'
 			? frameStates(Object.keys(game.graph))
 			: wholeMap
 	);
@@ -30,9 +33,11 @@
 	function roleOf(name: string): Role {
 		if (name === game.start) return 'start';
 		if (name === game.target) return 'target';
+		if (name === game.stop) return 'stop';
+		if (name === game.closed) return 'closed';
 		if (game.guessedStates.includes(name)) return 'guess';
 		// states outside the picked region are only there to show where you are
-		if (game.practiceMode) return name in game.graph ? 'unplayed' : 'context';
+		if (game.mode === 'practice') return name in game.graph ? 'unplayed' : 'context';
 		// after the game, states on the best route that were never guessed appear without shading
 		if (game.bestRoute?.includes(name)) return 'missed';
 		return 'hidden';
@@ -58,18 +63,18 @@
 	// the two unnamed shapes of a hint, drawn on top so they also stand out on the practice map
 	const hintShapes = $derived(mapStates.filter((state) => game.hintStates.includes(state.name)));
 
-	// the start and target marks. small states get theirs beside them, on a short line
+	// the marks on the given states. small states get theirs beside them, on a short line
 	const marks = $derived(
-		mapStates
-			.filter((state) => state.name === game.start || state.name === game.target)
-			.map((state) => ({ ...state, isStart: state.name === game.start }))
+		drawnStates.filter(({ role }) => ['start', 'target', 'stop', 'closed'].includes(role))
 	);
 
 	// the two routes are shifted a little so they never hide each other
 	const yourPath = $derived(routePath(game.yourRoute ?? [], -5 * k));
 	const bestPath = $derived(routePath(game.bestRoute ?? [], 9 * k));
 	const yourStops = $derived(
-		mapStates.filter((state) => game.yourRoute?.slice(1, -1).includes(state.name))
+		mapStates.filter(
+			({ name }) => game.yourRoute?.includes(name) && game.guessedStates.includes(name)
+		)
 	);
 	const plan = $derived(game.revealPlan);
 	const yourTiming = $derived(
@@ -77,8 +82,8 @@
 	);
 
 	// the daily draws each new state (practice shows the whole map at once)
-	const drawClass = $derived(game.practiceMode ? '' : 'animate-draw');
-	const shadeClass = $derived(game.practiceMode ? '' : 'animate-shade');
+	const drawClass = $derived(game.mode === 'practice' ? '' : 'animate-draw');
+	const shadeClass = $derived(game.mode === 'practice' ? '' : 'animate-shade');
 
 	// on small screens the map can be scrolled away when the last guess is made: bring it back
 	let frame: HTMLElement;
@@ -267,13 +272,14 @@
 				</g>
 			{/if}
 
-			<!-- start (A) and target (flag) marks: they differ by shape, not only by color -->
-			{#each marks as { name, center, mark, isStart } (name)}
+			<!-- start (A), target (flag), stop (star) and closed (bar) marks: they differ by shape, not only by
+			     color -->
+			{#each marks as { name, center, mark, role } (name)}
 				<!-- zoomed in, a mark beside its state moves closer too, and never past the right edge -->
 				{@const [markX, y] = center.map((c, i) => c + ((mark?.[i] ?? c) - c) * k)}
 				{@const x = Math.min(markX, view.x + view.width - 36 * k)}
-				{@const color = isStart ? 'var(--map-start)' : 'var(--map-target)'}
-				<g data-testid={isStart ? 'start-mark' : 'target-mark'}>
+				{@const color = `var(--map-${role})`}
+				<g data-testid="{role}-mark">
 					{#if mark}
 						<path d="M{center}L{x},{y}" stroke="var(--map-pencil)" stroke-width={2 * k} />
 					{/if}
@@ -283,12 +289,18 @@
 						stroke-width="5"
 						fill="var(--map-paper)"
 					>
-						{#if isStart}
+						{#if role === 'start'}
 							<path d="M-25 1Q-24-26 1-25Q28-24 25 3Q22 27-2 25Q-26 24-25 1Z" />
 							<path d="M-11 11L0-12L11 11M-7 4H7" fill="none" />
 						{:else}
 							<path d="M-26-2Q-22-27 3-26Q29-22 25 4Q20 28-4 25Q-27 22-26-2Z" />
-							<path d="M-10 14V-13L13-6L-10 2" fill="none" />
+							{#if role === 'target'}
+								<path d="M-10 14V-13L13-6L-10 2" fill="none" />
+							{:else if role === 'stop'}
+								<path d="M0-13L4-4L13-4L6 3L9 12L0 7L-9 12L-6 3L-13-4L-4-4Z" fill={color} />
+							{:else}
+								<path d="M-13 0H13" stroke-width="8" />
+							{/if}
 						{/if}
 					</g>
 				</g>
@@ -315,8 +327,8 @@
 							stroke-linecap="round"
 						/>
 					</svg>
-					{label}: {route.length - 2}
-					{route.length === 3 ? 'state' : 'states'}
+					{label}: {game.countStates(route)}
+					{game.countStates(route) === 1 ? 'state' : 'states'}
 				</li>
 			{/if}
 		{/each}
