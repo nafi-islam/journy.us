@@ -1,6 +1,6 @@
 # f5: twist daily
 
-status: approved · size: m · stage 4 · depends on: f1, f2; reuses the daily generator
+status: built (p0 and p1), owner to check · size: m · stage 4 · depends on: f1, f2; reuses the daily generator
 
 ## why
 
@@ -31,35 +31,36 @@ challenge while the main daily stays the same for everyone.
 
 - given an unfinished main daily, then the twist is shown as locked, with the reason
 - given a finished one, then the postcard and the mode picker offer today's twist
-- [ ] never opens on its own. practice stays available as it is today
+- [x] never opens on its own. practice stays available as it is today
 
 **f5-r2 fair puzzles.** all generated twists have par 3–5 and a budget of par + 3.
 
-- [ ] detour: the closed state is on **every** shortest route, so it always forces a longer one, and the
-      target can still be reached
-- [ ] scenic route: the stop is not on any shortest route, adds 1–2 states, is not next to the start or
+- [x] detour: the closed state is on **every** shortest route, so it always forces a longer one, and the
+      target can still be reached. the pair has at least 2 states in between without the twist
+- [x] scenic route: the stop is not on any shortest route, adds 1–2 states, is not next to the start or
       target, and par is the true minimum (no shared stretch that makes a shorter answer possible)
-- [ ] a unit test checks these for every puzzle in both lists
+- [x] a unit test checks these for every puzzle in both lists
 
 **f5-r3 same for everyone, forever.** chosen from the date, like the main daily, with its own salt.
 
-- [ ] types alternate day by day; no pair repeats within 60 days; the same closed state or stop doesn't
+- [x] types alternate day by day; no pair repeats within 60 days; the same closed state or stop doesn't
       repeat within 7 days (missouri alone is 19% of detours, so this needs a rule)
-- [ ] never the same pair as that day's main daily, in either direction
-- [ ] rolls over at the player's local midnight. twist #1 is the v3.0.0 release day
+- [x] never the same pair as that day's main daily, in either direction
+- [x] rolls over at the player's local midnight. twist #1 is the v3.0.0 release day, 2027-01-01, and it's a detour.
+      earlier days only exist on previews and are all #0
 
 **f5-r4 playing it.**
 
 - given a detour, when the closed state is guessed, then a message says it's closed and no guess is used
 - given a scenic route that connects start and target but misses the stop, then the game continues and says
   the stop is missing
-- [ ] the closed state is hatched on the map; the stop has its own marker and is given, not guessed
-- [ ] 🟩 = on a best route under the twist's rule; 🟧 = next to one; 🟥 = neither
+- [x] the closed state is hatched on the map; the stop has its own marker and is given, not guessed
+- [x] 🟩 = on a best route under the twist's rule; 🟧 = next to one; 🟥 = neither
 
 **f5-r5 separate records.** own played, win rate, streak and distribution. nothing touches the main stats.
 
-- [ ] new keys `journyTwistStats` and `journyTwistProgress`, same shapes as the daily's
-- [ ] share text: `journy detour #12 4/7` or `journy scenic #13 5/7`, then the emoji row and the link
+- [x] new keys `journyTwistStats` and `journyTwistProgress`, same shapes as the daily's
+- [x] share text: `journy detour #12 4/7` or `journy scenic #13 5/7`, then the emoji row and the link
 
 ### p1
 

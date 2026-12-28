@@ -28,6 +28,13 @@
 	<!-- Guess Input -->
 	<GuessInput />
 
+	<!-- Twist: through to the target, but not to the stop yet -->
+	{#if game.missingStop}
+		<p role="status" class="-mt-3 font-note text-lg leading-snug">
+			you reached {game.target}. now connect {game.stop} too.
+		</p>
+	{/if}
+
 	<!-- Hints (opt in) -->
 	<Hints />
 

@@ -64,7 +64,7 @@ test('switching game mode in settings closes settings so the new puzzle is visib
 }) => {
 	await openDaily(page);
 	await openHeaderModal(page, 'settings');
-	await page.getByTestId('game-mode-switch').click();
+	await page.getByTestId('game-mode-switch').getByText('practice', { exact: true }).click();
 
 	await expect(openDialog(page)).toHaveCount(0);
 	await expect(page.getByText('your journy now is...')).toBeVisible();

@@ -114,6 +114,7 @@ preview, so any stage is a safe place to return to.
 | **m5** | **stage 4**: f5 twist                                                              | specs pass, owner checks preview |
 | **m6** | release v3.0.0: full regression, real iphone + android, a real v2 save, then merge | live and smoke tested            |
 
+- **release day**: v3.0.0 goes live on **2027-01-01** (owner, 2026-12-27). twist #1 is that day.
 - **fixed date**: the archive is planned for 2027-04-07 (challenge #731), ideally on the new look.
 - production fixes don't wait for v3: they go to `main` as v2.0.x and are merged into this branch.
 - if we run short on time, cut in this order: f5, f4, then f1's p1 items.

@@ -64,6 +64,10 @@
 			In practice, hints are unlimited and you can pick a region to work on. They're the Census
 			Bureau's regions, so Delaware and Maryland are in the South.
 		</p>
+		<p>
+			Finish the daily to unlock the twist, a harder puzzle where one state is closed or you have to
+			make a stop. It has its own stats, and you can switch to it in settings.
+		</p>
 		<p class="text-sm opacity-70">
 			States are neighbors when they share a border line. Corners don't count (the four corners only
 			touch at a point).

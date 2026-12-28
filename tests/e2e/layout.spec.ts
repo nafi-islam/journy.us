@@ -10,6 +10,7 @@ import {
 	openDialog,
 	openHeaderModal,
 	openStatsFromPostcard,
+	openTwist,
 	toggleGameMode
 } from './helpers';
 import { getGeneratedPuzzle, type DailyPuzzle } from '../../src/lib/engine/daily';
@@ -96,6 +97,23 @@ for (const width of [320, 375]) {
 			await expect(page.locator('[data-testid="map-hint"] path')).toHaveCount(2);
 			await expectNoSidewaysScroll(page);
 			expect(await findOverflow(page.locator('body'))).toEqual([]);
+		});
+
+		test('f5: the twist, its postcard and its stats fit', async ({ page }) => {
+			await openTwist(page, 1);
+			// the longest thing the scenic route can say
+			for (const state of ['Kentucky', 'Missouri', 'Kansas', 'Colorado', 'Utah']) {
+				await guess(page, state);
+			}
+			await expect(page.getByText('you reached Idaho')).toBeVisible();
+			await expectNoSidewaysScroll(page);
+			expect(await findOverflow(page.locator('body'))).toEqual([]);
+			await guess(page, 'Nebraska');
+			await expect(page.getByTestId('fact').filter({ visible: true })).toHaveCount(1);
+			expect(await findOverflow(openDialog(page)), 'postcard').toEqual([]);
+			await openDialog(page).getByRole('button', { name: 'Twist stats' }).click();
+			await expect(openDialog(page).getByText('100%')).toBeVisible();
+			expect(await findOverflow(openDialog(page)), 'stats').toEqual([]);
 		});
 
 		test('f4: the region picker fits', async ({ page }) => {

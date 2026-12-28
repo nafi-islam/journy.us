@@ -1,6 +1,6 @@
 # f4: practice by region
 
-status: p0 and f4-r6 built, owner to check · size: m · stage 3 · depends on: f1 (map view box)
+status: done (p0 and f4-r6) · size: m · stage 3 · depends on: f1 (map view box)
 
 ## why
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	// copies today's result as text (engine/share.ts)
+	// copies today's result (daily or twist) as text (engine/share.ts)
 	import IconCopy from '@tabler/icons-svelte-runes/icons/copy';
 	import { game } from '#lib/game.svelte.ts';
 	import { toaster } from '#lib/toaster.ts';
@@ -7,10 +7,17 @@
 	import { EXTRA_GUESSES, getGuessScore } from '#lib/engine/rules.ts';
 	import { buildShareText } from '#lib/engine/share.ts';
 	import { getChallengeNumber } from '#lib/engine/dates.ts';
+	import { findTwistPaths, getTwistGraph, type TwistPuzzle } from '#lib/engine/twist.ts';
 	import type { DailyResult } from '#lib/engine/stats.ts';
 	import { loadDailyProgress } from '#lib/engine/storage.ts';
 
-	let { today, result }: { today: string; result: DailyResult } = $props();
+	interface Props {
+		today: string;
+		result: DailyResult;
+		twist?: TwistPuzzle; // share the twist instead of the daily
+	}
+
+	let { today, result, twist }: Props = $props();
 
 	let copied = $state(false);
 
@@ -19,17 +26,19 @@
 		if (copied) return;
 
 		// share the saved daily guesses, not the board on screen (v1 bug 10)
-		const guessesToShare = loadDailyProgress(today)?.guessedStates ?? [];
+		const guessesToShare = loadDailyProgress(today, twist ? 'twist' : 'daily')?.guessedStates ?? [];
 		const start = game.daily?.start ?? '';
 		const target = game.daily?.target ?? '';
-		const allPaths = findAllShortestPaths(start, target);
+		const allPaths = twist ? findTwistPaths(twist) : findAllShortestPaths(start, target);
+		const graph = twist && getTwistGraph(twist);
 
 		const message = buildShareText({
-			challengeNumber: getChallengeNumber(today),
+			challengeNumber: twist?.number ?? getChallengeNumber(today),
 			guessCount: result.guessCount,
 			maxGuesses: result.shortestPathLength + EXTRA_GUESSES,
-			scores: guessesToShare.map((guess) => getGuessScore(guess, allPaths)),
-			hintsUsed: result.hintsUsed
+			scores: guessesToShare.map((guess) => getGuessScore(guess, allPaths, graph)),
+			hintsUsed: result.hintsUsed,
+			twist: twist?.type
 		});
 
 		// the browser can refuse to copy, so only say "copied" once it really is
