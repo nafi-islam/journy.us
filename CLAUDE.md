@@ -295,13 +295,14 @@ guess count (1–8).
 
 ---
 
-## v3 (in progress on `release/journy-v3`)
+## v3 (built on `release/journy-v3`)
 
 v3 is spec driven: read [`specs/v3/prd.md`](specs/v3/prd.md) first, then the spec of the feature
 you're working on. [`specs/v3/README.md`](specs/v3/README.md) explains the process. no feature code
 starts until its spec is approved by the owner. each spec has its own branch
 (`feature/journy-v3.1` = f1, `v3.2` = f2...) and is merged into `release/journy-v3` once the owner has
-checked it. **v3 stays off `main` until all of it is done.**
+checked it. every spec is in, and v3.0.0 goes to
+`main` on **2027-01-01**. later work (the seo p1 pages, the archive) follows the same steps.
 
 ## v2 history and decisions
 
@@ -359,7 +360,8 @@ these follow the history of the repo. please keep them.
   history: v1.0.0 (2025-03-03), v1.1.0 daily challenge (2025-04-07), v2.0.0 refactor
   (2026-10-16), v2.0.1 iphone status bar + settings fixes (2026-10-16),
   v2.0.2 storage + share fixes and search basics (2026-12-26),
-  v2.0.3 dependency security updates (2026-12-26).
+  v2.0.3 dependency security updates (2026-12-26),
+  v3.0.0 notebook map, postcards, hint, regions and the twist (2027-01-01).
 
 ### code
 

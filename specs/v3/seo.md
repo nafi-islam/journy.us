@@ -1,7 +1,7 @@
 # seo: being found
 
-status: p0 shipped in v2.0.2 (2026-12-26). left for v3: the link preview in the new map style (r4) and
-the p1 pages · size: s · stage 1
+status: p0 shipped in v2.0.2 (2026-12-26). r4 redrawn in the notebook style for v3. left for
+after v3.0.0: the p1 pages · size: s · stage 1
 
 ## why
 

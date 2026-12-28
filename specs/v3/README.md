@@ -16,14 +16,14 @@ but don't block it.
 `release/journy-v3` is the stable version of v3: only finished specs that the owner has checked. each
 spec is built on its own branch, numbered in the order of the specs, and starts from the release branch.
 
-| branch                | spec                                          | status                      |
-| --------------------- | --------------------------------------------- | --------------------------- |
-| `feature/journy-v3.1` | [f1 field notebook map](f1-road-atlas-map.md) | merged into the release     |
-| `feature/journy-v3.2` | [f2 postcard result](f2-postcard-result.md)   | merged into the release     |
-| `feature/journy-v3.3` | [f3 hints](f3-hints.md)                       | merged into the release     |
-| `feature/journy-v3.4` | [f4 practice regions](f4-practice-regions.md) | merged into the release     |
-| `feature/journy-v3.5` | [f5 twist daily](f5-twist-daily.md)           | built, owner to check       |
-| `feature/journy-v3.6` | [seo](seo.md)                                 | p0 live in v2.0.2, p1 later |
+| branch                | spec                                          | status                   |
+| --------------------- | --------------------------------------------- | ------------------------ |
+| `feature/journy-v3.1` | [f1 field notebook map](f1-road-atlas-map.md) | merged into the release  |
+| `feature/journy-v3.2` | [f2 postcard result](f2-postcard-result.md)   | merged into the release  |
+| `feature/journy-v3.3` | [f3 hints](f3-hints.md)                       | merged into the release  |
+| `feature/journy-v3.4` | [f4 practice regions](f4-practice-regions.md) | merged into the release  |
+| `feature/journy-v3.5` | [f5 twist daily](f5-twist-daily.md)           | merged into the release  |
+| `feature/journy-v3.6` | [seo](seo.md)                                 | p0 done, p1 after v3.0.0 |
 
 1. start: `git switch -c feature/journy-v3.3 release/journy-v3`
 2. build the spec, run every test and let the owner check the vercel preview.

@@ -1,6 +1,6 @@
 # f5: twist daily
 
-status: built (p0 and p1), owner to check · size: m · stage 4 · depends on: f1, f2; reuses the daily generator
+status: done (p0 and p1) · size: m · stage 4 · depends on: f1, f2; reuses the daily generator
 
 ## why
 

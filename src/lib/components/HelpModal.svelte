@@ -9,6 +9,12 @@
 	// patch = fixes. keep in sync with "version" in package.json (shown in the header)
 	const patchNotes = [
 		{
+			version: 'v3.0.0',
+			date: 'january 1st, 2027',
+			description:
+				'a hand-drawn notebook map, postcards with state facts, one hint a day, practice by region, and the twist: a harder second puzzle every day'
+		},
+		{
 			version: 'v2.0.3',
 			date: 'december 2026',
 			description: 'a how to play guide, sturdier saved games, and security updates'
