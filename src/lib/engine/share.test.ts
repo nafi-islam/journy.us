@@ -24,4 +24,9 @@ describe('f3-r6: buildShareText', () => {
 		expect(share(99)).toBe(share(1));
 		expect(share(-1)).toBe(share());
 	});
+
+	it('f5-r5: names the kind of twist', () => {
+		const text = buildShareText({ ...result, scores: [...result.scores], twist: 'detour' });
+		expect(text.split('\n')[0]).toBe('journy detour #629 4/6');
+	});
 });

@@ -15,13 +15,14 @@ interface ShareResult {
 	maxGuesses: number;
 	scores: GuessScore[];
 	hintsUsed?: number;
+	twist?: 'detour' | 'scenic';
 }
 
 // Function to write the share message. without hints it's exactly v1's text
 export function buildShareText(result: ShareResult): string {
-	const { challengeNumber, guessCount, maxGuesses, scores, hintsUsed = 0 } = result;
+	const { challengeNumber, guessCount, maxGuesses, scores, hintsUsed = 0, twist } = result;
 	const hints = '💡'.repeat(Math.min(Math.max(hintsUsed, 0), MAX_HINTS));
-	const firstLine = `journy #${challengeNumber} ${guessCount}/${maxGuesses}${hints && ` ${hints}`}`;
+	const firstLine = `journy ${twist ? `${twist} ` : ''}#${challengeNumber} ${guessCount}/${maxGuesses}${hints && ` ${hints}`}`;
 	const icons = scores.map((score) => guessIcons[score]).join('');
 	return `${firstLine}\n${icons}\nhttps://www.journy.us/`;
 }
