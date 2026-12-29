@@ -91,3 +91,65 @@ export function countStatesBetween(
 	const path = findShortestPath(start, target, graph);
 	return path ? path.length - 2 : null;
 }
+
+// Function to count the states a player has to name on a route (not the ones that are given)
+export function countRouteStates(route: string[], given: string[]): number {
+	return new Set(route.filter((state) => !given.includes(state))).size;
+}
+
+// Function to find the shortest route that only uses guessed states (null if they don't connect)
+// used to draw the player's own route when the game ends. extra guesses are simply left out
+export function findGuessedRoute(
+	start: string,
+	target: string,
+	guessed: string[],
+	graph: StatesGraph = statesGraph
+): string[] | null {
+	const known = new Set([start, ...guessed, target]);
+	const guessedGraph: StatesGraph = {};
+	for (const state of known) {
+		guessedGraph[state] = (graph[state] ?? []).filter((neighbor) => known.has(neighbor));
+	}
+	return findShortestPath(start, target, guessedGraph);
+}
+
+// Function to count the unnamed states between one state and every other (counting the other one)
+// it's a bfs where a named state costs nothing, so those are visited first
+export function countUnnamed(
+	from: string,
+	named: string[],
+	graph: StatesGraph = statesGraph
+): Record<string, number> {
+	const isKnown = new Set(named);
+	const counts: Record<string, number> = { [from]: 0 };
+	const queue = [from];
+	while (queue.length > 0) {
+		const state = queue.shift()!;
+		for (const neighbor of graph[state] ?? []) {
+			const isNamed = isKnown.has(neighbor);
+			const count = counts[state] + (isNamed ? 0 : 1);
+			if (counts[neighbor] <= count) continue;
+			counts[neighbor] = count;
+			if (isNamed) queue.unshift(neighbor);
+			else queue.push(neighbor);
+		}
+	}
+	return counts;
+}
+
+// Function to count the unnamed states still needed to connect two or three states
+// the cheapest way always meets in one state, so try every state as the meeting point
+export function countToConnect(
+	states: string[],
+	guessed: string[],
+	graph: StatesGraph = statesGraph
+): number {
+	const named = [...states, ...guessed];
+	const counts = states.map((state) => countUnnamed(state, named, graph));
+	const totals = Object.keys(graph).map((meeting) => {
+		const total = counts.reduce((sum, count) => sum + (count[meeting] ?? Infinity), 0);
+		// an unnamed meeting point was counted once from every side
+		return named.includes(meeting) ? total : total - (states.length - 1);
+	});
+	return Math.min(...totals);
+}

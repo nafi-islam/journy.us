@@ -77,25 +77,30 @@ test.describe('with a light os preference', () => {
 test.describe('the map in both modes', () => {
 	test.use({ colorScheme: 'dark' });
 
-	// Function to read the map's colors in practice mode (every state drawn)
+	// Function to read the map's pens and paper as the browser resolves them (rgb)
 	async function mapColors(page: import('@playwright/test').Page) {
 		return page.evaluate(() => {
-			const fills = [...document.querySelectorAll('[data-testid="map-fills"] path')].map(
-				(path) => getComputedStyle(path).fill
-			);
-			// the unplayed gray is the most common fill (only start / target differ in practice)
-			const counts = new Map<string, number>();
-			for (const fill of fills) counts.set(fill, (counts.get(fill) ?? 0) + 1);
-			const unplayed = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
-			const border = document.querySelector('[data-testid="map-borders"] path')!;
-			return {
-				fills,
-				unplayed,
-				border: getComputedStyle(border).stroke,
-				frame: getComputedStyle(document.querySelector('[data-testid="map-frame"]')!)
-					.borderTopColor,
-				background: getComputedStyle(document.body).backgroundColor
+			const probe = document.body.appendChild(document.createElement('i'));
+			const read = (name: string) => {
+				probe.style.color = `var(--map-${name})`;
+				return getComputedStyle(probe).color;
 			};
+			const names = [
+				'paper',
+				'pencil',
+				'fog',
+				'start',
+				'target',
+				'guess',
+				'yours',
+				'best',
+				'hint',
+				'stop',
+				'closed'
+			];
+			const colors = Object.fromEntries(names.map((name) => [name, read(name)]));
+			probe.remove();
+			return colors;
 		});
 	}
 
@@ -107,25 +112,14 @@ test.describe('the map in both modes', () => {
 				await page.getByTestId('color-mode-switch').click();
 				await closeModal(page);
 			}
-			await toggleGameMode(page); // practice draws every state
 
-			const colors = await mapColors(page);
-			expect(colors.fills).not.toContain('rgb(0, 0, 0)'); // the old invalid-color bug
-
-			// wcag asks for 3:1 for shapes and borders. this is what makes the states and their
-			// borders readable with the screen brightness turned down
-			expect(
-				contrast(colors.unplayed, colors.background),
-				'states vs background'
-			).toBeGreaterThanOrEqual(3);
-			expect(contrast(colors.border, colors.unplayed), 'borders vs states').toBeGreaterThanOrEqual(
-				3
-			);
-			// the map's frame should be clearly visible too
-			expect(
-				contrast(colors.frame, colors.background),
-				'frame vs background'
-			).toBeGreaterThanOrEqual(2.5);
+			// wcag asks for 3:1 for shapes and lines. this is what keeps the map readable with the
+			// screen brightness turned down
+			const { paper, pencil, ...lines } = await mapColors(page);
+			expect(contrast(pencil, paper), 'borders').toBeGreaterThanOrEqual(7);
+			for (const [name, color] of Object.entries(lines)) {
+				expect(contrast(color, paper), name).toBeGreaterThanOrEqual(3);
+			}
 		});
 	}
 
@@ -148,9 +142,12 @@ test.describe('the map in both modes', () => {
 				borders: svg.querySelectorAll('[data-testid="map-borders"] path').length
 			};
 		});
-		expect(layers.groups).toEqual(['map-fills', 'map-borders']);
+		expect(layers.groups.indexOf('map-fills')).toBeGreaterThan(-1);
+		expect(layers.groups.indexOf('map-borders')).toBeGreaterThan(
+			layers.groups.indexOf('map-fills')
+		);
 		expect(layers.borders).toBe(layers.fills);
-		expect(layers.fills).toBeGreaterThanOrEqual(48);
+		expect(layers.fills).toBe(48);
 	});
 });
 
@@ -176,7 +173,7 @@ test.describe('the browser bar colors follow the chosen mode, not the phone', ()
 	}) => {
 		await openDaily(page);
 		const light = await chromeColors(page);
-		expect(light.themeColor).toBe('#e3e3e3');
+		expect(light.themeColor).toBe('#fdfcf7');
 		expect(light.header).toBe(light.html); // solid header, same color as the page
 		expect(light.body).toBe(light.html);
 		expect(light.headerBlur).toBe('none');
@@ -186,7 +183,7 @@ test.describe('the browser bar colors follow the chosen mode, not the phone', ()
 		await closeModal(page);
 
 		const dark = await chromeColors(page);
-		expect(dark.themeColor).toBe('#181410');
+		expect(dark.themeColor).toBe('#1d2327');
 		expect(dark.html).not.toBe(light.html);
 		expect(dark.header).toBe(dark.html);
 		expect(dark.body).toBe(dark.html);
@@ -203,6 +200,6 @@ test.describe('the browser bar colors follow the chosen mode, not the phone', ()
 			await page.evaluate(() =>
 				document.querySelector('meta[name="theme-color"]')!.getAttribute('content')
 			)
-		).toBe('#181410');
+		).toBe('#1d2327');
 	});
 });

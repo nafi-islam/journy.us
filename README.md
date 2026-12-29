@@ -6,7 +6,8 @@ Try the game [here](https://www.journy.us/)!
 
 ## ⭐️ Features
 
-- **Game Modes**: Choose between a daily challenge or practice mode
+- **Twist Daily**: A harder second puzzle each day, with a closed state or a stop to make
+- **Game Modes**: Choose between a daily challenge or practice mode, on the whole map or one region
 - **Endless Daily Challenges**: A new puzzle every day at your local midnight, the same puzzle for everyone
 - **Daily Statistics Tracking**: Players can follow their progress day by day through games played, win rate, and their streak
 - **Fog of War Map**: The daily map only reveals the start, the target, and the states you guess
@@ -76,7 +77,7 @@ npm run build
 
 ## 🔥 Contributing
 
-I'm all for contributions! Feel free to fork the repo, create a new branch, and submit a pull request. Start with [`CLAUDE.md`](CLAUDE.md): it explains how the game works, the project structure, and the conventions. The game logic lives in `src/lib/engine` and the user interface in `src/lib/components`.
+I'm all for contributions! Feel free to fork the repo, create a new branch, and submit a pull request. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first (it includes the rules for AI-assisted work), then [`CLAUDE.md`](CLAUDE.md): it explains how the game works, the project structure, and the conventions. The game logic lives in `src/lib/engine` and the user interface in `src/lib/components`.
 
 1. Fork the repo
 2. Create a new branch (`git checkout -b feature-branch`)

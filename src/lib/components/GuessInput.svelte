@@ -18,7 +18,8 @@
 		Object.keys(game.graph)
 			.filter(
 				(state) =>
-					state !== game.start && state !== game.target && !game.guessedStates.includes(state)
+					![game.start, game.target, game.stop].includes(state) &&
+					!game.guessedStates.includes(state)
 			)
 			.sort()
 	);
@@ -35,7 +36,7 @@
 
 	// button label (v1: "Guess (1 / 6)", then "Practice" after the daily, "Play Again" after practice)
 	const buttonLabel = $derived.by(() => {
-		if (game.showPlayAgain && game.practiceMode) return 'Play Again';
+		if (game.showPlayAgain && game.mode === 'practice') return 'Play Again';
 		if (game.hasPlayedToday) return 'Practice';
 		const max = game.status.maxGuesses;
 		return `Guess (${Math.min(game.guessedStates.length + 1, max)} / ${max})`;
@@ -57,6 +58,12 @@
 
 		// Show a toast notification if invalid
 		if (check.reason === 'invalid') errorToastToggle();
+		if (check.reason === 'outside-map') {
+			const title = game.closed
+				? `🚧 ${game.closed} is closed today`
+				: `🗺️ that state isn't in the ${game.practiceRegion}`;
+			toaster.error({ title, duration: 3000 });
+		}
 
 		// duplicates (and the start / target) are ignored and cleared, like v1 did for duplicates
 		if (check.reason === 'duplicate' || check.reason === 'start-or-target') guessText = '';
@@ -102,7 +109,7 @@
 				placeholder="Enter a state..."
 				aria-label="state guess"
 				autocomplete="off"
-				class="input"
+				class="input font-note text-lg"
 			/>
 		</Combobox.Control>
 		<Portal>
@@ -124,7 +131,7 @@
 		type="button"
 		onclick={onButtonClick}
 		data-testid="main-button"
-		class="btn min-w-28 border border-primary-500 text-primary-700-300 transition-colors hover:preset-filled-primary-500 disabled:opacity-50"
+		class="btn min-w-28 border border-primary-500 font-note text-lg text-primary-700-300 transition-colors hover:preset-filled-primary-500 disabled:opacity-50"
 		disabled={game.isLoading}
 	>
 		{buttonLabel}

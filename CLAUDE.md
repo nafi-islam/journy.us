@@ -14,8 +14,8 @@ you name the states in between to connect them, in as few guesses as possible.
 - the map is a **graph**: the lower 48 states are nodes, shared land borders are edges.
 - a **breadth-first search (bfs)** finds the shortest route(s). the shortest route sets the
   par ("optimal") and you get **optimal + 3** guesses.
-- two modes: the **daily challenge** (same puzzle for everyone, stats + streaks + emoji
-  share) and **practice** (unlimited random puzzles with the full map visible, for learning).
+- three modes: the **daily challenge** (same puzzle for everyone, stats + streaks + emoji
+  share), the **twist** (a harder second daily that opens after the first) and **practice** (unlimited random puzzles with the full map visible, for learning).
 - the feel is **wordle-esque**: one daily, simple input, shareable 🟩🟧🟥 result, vintage
   road-trip look, lowercase voice ("your journy today is...").
 
@@ -82,9 +82,9 @@ still the first thing to try if hot reload misbehaves.
 - **vite 8**, **typescript 6**, **vitest 4** (unit), **playwright** (browser), **eslint 10**,
   **prettier** (with the svelte + tailwind plugins).
 - **the map is pre-built**: `scripts/build-map.ts` projects `us-atlas` (albers usa, same as v1)
-  with d3-geo once and writes svg paths to `src/lib/map/mapData.ts`. d3 is a dev tool only.
+  with d3-geo once, makes the lines look hand-drawn, and writes svg paths to `src/lib/map/mapData.ts`. d3 is a dev tool only.
 - **canvas-confetti**, **tabler icons** (`@tabler/icons-svelte-runes`), self-hosted fonts via
-  **fontsource** (gloria hallelujah for the logo, abril fatface for headings).
+  **fontsource** (gloria hallelujah for the logo and headings, patrick hand for the game text).
 - **vercel analytics + speed insights** via vercel's plain script snippet in `src/app.html`.
 - **vercel** hosts the site. every page is **prerendered** (`src/routes/+layout.ts`), so it is
   served as static files from the cdn; the game runs in the browser.
@@ -107,32 +107,49 @@ src/
   lib/
     engine/             the game logic, plain typescript (no svelte). each file has a .test.ts
       statesGraph.ts      adjacency list of the 48 states
-      search.ts           bfs: findShortestPath, findAllShortestPaths, countStatesBetween
+      search.ts           bfs: findShortestPath, findAllShortestPaths, findGuessedRoute...
       rules.ts            win / lose rules (evaluateGame), guess guide (getGuessScore)
+      hints.ts            the two shapes of a hint, one helps (spec f3)
+      share.ts            the share text
       game.ts             guess input checks (formatStateName, checkGuess)
-      practice.ts         random practice puzzles (getRandomStatePair)
+      practice.ts         random practice puzzles, whole map or one region
+      regions.ts          the four census regions: their map and puzzles (spec f4)
       daily.ts            today's daily (seeded generator)
+      twist.ts            the twist daily: detours and scenic routes, its picker and rules (spec f5)
       dates.ts            date keys, day math, challenge numbers
       stats.ts            played / win % / streaks / distribution (computeStats)
       storage.ts          localStorage (journyStats, journyDailyStats, version)
     game.svelte.ts      the ui's game state (runes): puzzle, guesses, mode, open dialog.
                         calls the engine; replaces v1's stores + Prompt/GameStatus logic
-    map/mapData.ts      generated svg paths + centroids for every state (npm run map)
+    map/mapData.ts      generated hand-drawn svg paths + centers for every state (npm run map)
+    map/routes.ts       turns a route into a smooth line for the map
+    facts/stateFacts.ts two checked facts per state, each with its official source
+    map/view.ts         which part of the map is shown (zooms in on a region)
+    facts/pickFact.ts   which fact a day (same for everyone) or a practice game shows
     theme.ts            light / dark mode (keeps skeleton v2's localStorage keys)
     toaster.ts          app-wide toasts
     confetti.ts         the win confetti
     components/
       Prompt.svelte         "your journy today is... to go from x to y"
-      Map.svelte            the map (daily: only start / target / guesses; practice: all)
+      Map.svelte            the notebook map, fog of war and the end-of-game route drawing
       GuessInput.svelte     autocomplete (Combobox) + guess / practice / play again button
+      Hints.svelte          the 💡 button: one hint a day, unlimited in practice
+      RegionPicker.svelte   practice on all states or one region
+      ChoiceRow.svelte      a row of choices (skeleton SegmentedControl): game mode, region
       Guesses.svelte        guess chips with 🟩🟧🟥
       Modal.svelte          shared dialog frame (skeleton Dialog)
       Modals.svelte         all modals, loaded lazily after the first paint
       DailyChallengeModal.svelte  stats, today's result, share
-      PracticeModal.svelte  your route vs shortest route
+      StatsOverview.svelte  played, win rate, streaks, distribution (daily and twist)
+      Postcard.svelte       the end-of-game postcard: greeting, routes and a state fact
+      DailyPostcard.svelte  the daily's postcard, share and a way to the stats
+      TwistPostcard / TwistStatsModal  the twist's result and its own stats
+      PracticeModal.svelte  the practice postcard, play again
+      ShareButton.svelte    copies the daily result as text
       About.svelte          how to play + questions below the game (the text search engines read)
       HelpModal / SettingsModal / Footer
 static/                 icons, link-preview.png (shared links), robots.txt, sitemap.xml
+specs/                  what we're building next (v3) and how v2 was built
 scripts/
   puzzles.ts            prints upcoming daily puzzles (npm run puzzles)
   build-map.ts          builds src/lib/map/mapData.ts (npm run map)
@@ -154,7 +171,7 @@ share a **land boundary line**:
   but not utah ↔ new mexico; v2 removed arizona ↔ colorado so the rule is consistent (105
   borders).
 - every engine function takes an optional `graph` argument, so a puzzle can be played on a
-  different map (e.g. one region). `game.graph` holds the current one.
+  different map (v3's regions and detours use this). `game.graph` holds the current one.
 
 every edge must be listed in both directions. the graph must stay connected (tests check both).
 
@@ -164,6 +181,8 @@ every edge must be listed in both directions. the graph must stay connected (tes
   adjacency list). used for the win check and the "shortest route" text.
 - `findAllShortestPaths(start, target, graph?)` — every shortest path. used for scoring.
 - `getRandomStatePair()` (`engine/practice.ts`) — practice puzzle with 2–5 states in between.
+- `getRegionStatePair(region)` — a puzzle inside one region (2–4 in between), on the region's own map
+  (`game.graph`). every pair is played once per visit before one comes back.
 
 ### rules (`evaluateGame` in `engine/rules.ts`)
 
@@ -213,6 +232,21 @@ never change `DAILY_SALT`, the pool rules or the shuffle after release: that wou
 every player's daily. `daily.test.ts` pins a few dates to catch accidents. preview upcoming
 puzzles with `npm run puzzles -- --from YYYY-MM-DD --days N`.
 
+### the twist (`engine/twist.ts`)
+
+a second daily that opens once the main one is finished (won or lost). it takes turns between two rules:
+
+- **detour** (637 puzzles): one state is closed. it's on every shortest route, so there is always a longer way
+  around. it's the normal game on a graph without that state.
+- **scenic route** (3,370): the guesses also have to connect a given stop that is 1–2 states out of the way. par is
+  the fewest states that connect all three (`countToConnect` in `search.ts`).
+
+`getTwist(date)` goes through every day since the start and takes the next one from a seeded shuffle that keeps
+pairs 60 days apart, the closed state or stop 7 days apart, and never uses that day's daily. twist #1 is
+**2027-01-01**. never change `TWIST_SALT`, the lists or the picking after release; `twist.test.ts` pins two years.
+
+`game.mode` is `'daily' | 'twist' | 'practice'`. the twist has its own storage keys and never touches the daily's stats.
+
 ### share text
 
 ```
@@ -221,6 +255,20 @@ journy #553 3/6
 https://www.journy.us/
 ```
 
+the twist says which one it is: `journy detour #12 4/7` or `journy scenic #13 5/7`.
+with a hint, the first line ends with a 💡 (`journy #553 3/6 💡`).
+
+### the hint (`engine/hints.ts`)
+
+"a fork in the road": one 💡 tap sketches two unnamed states on the map. one helps, the other is a tempting
+neighbor that doesn't. one per daily, unlimited in practice (one at a time). it never costs a guess or changes
+the rules or stats.
+
+- it works next to the latest guess that is on a shortest way to finish, counting named states as free: towards
+  the target first, then back towards the start.
+- the decoy is the neighbor with the fewest states to go (a tie goes to the closest on the map). it never scores 🟩.
+- a shape goes away once it's named, or when neither helps any more.
+
 ### localStorage contract (do not break)
 
 players' stats live here. **rule: keep v1's keys and shapes and only ever add optional
@@ -228,14 +276,17 @@ fields.** then returning players need no migration and a rollback to v1 still re
 everything (verified by running v1 against v2-written storage). all access goes through
 `engine/storage.ts`, which never throws on bad data.
 
-| key                                               | shape                                                                                                                |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `journyStats`                                     | `{ [date]: { won, guessCount, shortestPathLength, isDaily: true } }` — one entry per finished daily                  |
-| `journyDailyStats`                                | `{ [date]: { guessedStates: string[], guessCount, won, resultSeen? } }` — today's daily (older dates pruned on load) |
-| `journyStorageVersion`                            | `2` — added in v2 for future migrations                                                                              |
-| `modeCurrent`, `modeUserPrefers`, `modeOsPrefers` | skeleton v2 light / dark preference (json booleans, `true` = light)                                                  |
+| key                                               | shape                                                                                                                                         |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `journyStats`                                     | `{ [date]: { won, guessCount, shortestPathLength, isDaily: true, hintsUsed? } }` — one entry per finished daily                               |
+| `journyDailyStats`                                | `{ [date]: { guessedStates: string[], guessCount, won, resultSeen?, hintsUsed?, hintStates? } }` — today's daily (older dates pruned on load) |
+| `journyTwistStats`, `journyTwistProgress`         | the same shapes as the two above, for the twist (v3)                                                                                          |
+| `journySettings`                                  | `{ practiceRegion? }` — the region picked for practice (v3)                                                                                   |
+| `journyStorageVersion`                            | `2` — added in v2 for future migrations                                                                                                       |
+| `modeCurrent`, `modeUserPrefers`, `modeOsPrefers` | skeleton v2 light / dark preference (json booleans, `true` = light)                                                                           |
 
-`resultSeen` (v2) = the result modal was shown, so it isn't replayed on reload.
+`resultSeen` (v2) = the result modal was shown, so it isn't replayed on reload. `hintsUsed` and `hintStates` (v3, the
+shapes still on the map) are only saved once a hint is used.
 
 stats (`engine/stats.ts`): played = entries, win % = wins / played (0 for new players),
 streak = daily wins on consecutive calendar days (a loss or a skipped day resets it; the
@@ -244,31 +295,18 @@ guess count (1–8).
 
 ---
 
-## v2 refactor (released: v2.0.0 on 2026-10-16)
+## v3 (built on `release/journy-v3`)
 
-goal: a **refactor and sophisticated redesign, not a rewrite**. keep journy's soul (daily,
-wordle-esque, vintage road-trip look, lowercase voice, fog-of-war daily map, emoji share,
-confetti). **keep v1's code and logic wherever possible.**
+v3 is spec driven: read [`specs/v3/prd.md`](specs/v3/prd.md) first, then the spec of the feature
+you're working on. [`specs/v3/README.md`](specs/v3/README.md) explains the process. no feature code
+starts until its spec is approved by the owner. each spec has its own branch
+(`feature/journy-v3.1` = f1, `v3.2` = f2...) and is merged into `release/journy-v3` once the owner has
+checked it. every spec is in, and v3.0.0 goes to
+`main` on **2027-01-01**. later work (the seo p1 pages, the archive) follows the same steps.
 
-### mandatory track (ships as v2.0)
+## v2 history and decisions
 
-- **m0 — safety net**: vitest unit tests + playwright browser tests that pin v1 behavior,
-  including known bugs as expected failures. no github actions: vercel's build runs the unit
-  tests first, so a failing test blocks a deploy.
-- **m1 — engine in typescript** ✅: game logic ported from `utils.ts` into
-  `src/lib/engine/` (plain `.ts`, no svelte); ui stays svelte. finished games refuse
-  guesses, calendar-day streaks, additive storage, four corners fixed (legacy days keep the
-  v1 graph). bugs 1, 2, 3, 9 and 10 fixed.
-- **m2 — daily from the date** ✅: seeded shuffle over every valid pair, so puzzles never run
-  out. `SWITCH_DATE` keeps v1 puzzles until the cutover; after it, local-midnight rollover.
-  the json + generator folder get deleted once the switch date has passed.
-- **m3 — platform upgrade + ui uplift** ✅: sveltekit 3, svelte 5 (runes), tailwind 4,
-  **skeleton 5** (kept on purpose, vintage preset + journy tweaks), prerendered static site,
-  map pre-built into svg (11 kb gzipped), lazy-loaded modals, labelled buttons. lighthouse
-  (local): performance 94, accessibility 100, seo 100 (live v1: 84 / 89 / 90).
-- **m4 — release**: preview deploy, real-device testing, v1 save import check, switch date.
-
-> since then: the v1 puzzle file, its generator and `engine/legacy.ts` were deleted in v2.0.2.
+how v2 was built and every bug fixed on the way: [`specs/v2-history.md`](specs/v2-history.md).
 
 ### decisions (and why)
 
@@ -280,33 +318,9 @@ confetti). **keep v1's code and logic wherever possible.**
 | daily derived from the date                                | never expires, one copy of the graph / bfs, no public answer-key file, enables a future archive                                                  |
 | local-midnight rollover                                    | v1 rolled at utc midnight (evening in the us). applies from 2026-11-01                                                                           |
 | storage: keep v1 keys and shapes, only add optional fields | no migration step for returning players, and rollback to v1 keeps working (safer than a new key + import, which was the first plan)              |
-| hints opt-in per puzzle, 💡 marker in share                | keeps the default daily pure and shares honest                                                                                                   |
+| one opt-in hint per daily, 💡 marker in share              | keeps the default daily pure and shares honest. two or more hints covered most of a route, and stepped or wordy hints felt clunky                |
 | regions = u.s. census bureau regions                       | official, covers all 48 states exactly once                                                                                                      |
 | twist = its own daily                                      | experts get a challenge without changing the main daily                                                                                          |
-
-### bugs (v1 bugs fixed in m1, plus ones found during v2)
-
-numbers match `tests/e2e/bugs.spec.ts` (4–8 were v1 design choices or data issues, not ui bugs).
-each one is now a regression test.
-
-- **bug 1**: the enter key still submitted guesses after the game was over (and overwrote
-  saved stats).
-- **bug 2**: switching to practice before guessing reused the daily puzzle and revealed its
-  answer.
-- **bug 3**: streaks didn't reset when a day was skipped.
-- **bug 9**: after a mid-game reload the guess button said "practice", because any saved
-  progress for today counted as "played today".
-- **bug 10**: sharing from the stats modal after playing practice shared the practice guesses.
-- **bug 11** (found in v2 testing): tapping practice within ~500ms of finishing the daily
-  popped up a practice result for a game not played yet. the pending result is now cancelled
-  when a new puzzle starts, and only a result that was really shown counts as seen.
-- nitpicks: NaN win rate for new players, the result modal replaying on reload.
-
-found while testing v2.0.2:
-
-- **bug 12**: the game crashed when the browser blocked storage, and saved data that was valid json
-  but not a record (`null`, a list) crashed it or silently stopped results from being saved.
-- **bug 13**: share said "copied!" even when the browser refused to copy, and stayed stuck on it.
 
 ### future notes
 
@@ -346,7 +360,8 @@ these follow the history of the repo. please keep them.
   history: v1.0.0 (2025-03-03), v1.1.0 daily challenge (2025-04-07), v2.0.0 refactor
   (2026-10-16), v2.0.1 iphone status bar + settings fixes (2026-10-16),
   v2.0.2 storage + share fixes and search basics (2026-12-26),
-  v2.0.3 dependency security updates (2026-12-26).
+  v2.0.3 dependency security updates (2026-12-26),
+  v3.0.0 notebook map, postcards, hint, regions and the twist (2027-01-01).
 
 ### code
 
@@ -366,6 +381,12 @@ these follow the history of the repo. please keep them.
   other pair (e.g. `fill-surface-300-600`) silently generates nothing. for other combinations
   use an explicit `dark:` variant (`fill-surface-300 dark:fill-surface-400`).
   `src/lib/components/colorPairs.test.ts` fails the build on a bad pair.
+- the map's colors are the `--map-*` pens and papers in `app.css` (light and dark). keep every line at
+  3:1 contrast or better against `--map-paper`; `theme.spec.ts` checks it.
+- the end-of-game drawing lives in `Map.svelte`. `planReveal` in `map/routes.ts` decides how long each
+  part takes; the map and `game.svelte.ts` (when the result opens) both follow it.
+- state facts: open the source, find the sentence, then write the fact. official sources only, nothing
+  that changes over time (populations, prices, records that can be broken).
 - the map draws two layers: every state's fill first, then every border on top (so shared
   borders are never half covered). keep that order when changing `Map.svelte`.
 

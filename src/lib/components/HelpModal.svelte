@@ -9,15 +9,15 @@
 	// patch = fixes. keep in sync with "version" in package.json (shown in the header)
 	const patchNotes = [
 		{
-			version: 'v2.0.3',
-			date: 'december 26th, 2026',
-			description: 'security updates for the tools journy is built with'
+			version: 'v3.0.0',
+			date: 'january 1st, 2027',
+			description:
+				'a hand-drawn notebook map, postcards with state facts, one hint a day, practice by region, and the twist: a harder second puzzle every day'
 		},
 		{
-			version: 'v2.0.2',
-			date: 'december 26th, 2026',
-			description:
-				"the game keeps working when saved data is blocked or damaged, share only says copied when it really is, and there's a how to play guide below the game"
+			version: 'v2.0.3',
+			date: 'december 2026',
+			description: 'a how to play guide, sturdier saved games, and security updates'
 		},
 		{
 			version: 'v2.0.1',
@@ -62,6 +62,18 @@
 			<span class="font-semibold text-secondary-600-400">target state</span>.
 		</p>
 		<p>You have a limited number of guesses – use them wisely!</p>
+		<p>
+			Stuck? You get one 💡 hint a day. It sketches two states on the map, and only one of them
+			helps. It doesn't cost a guess, but it adds a 💡 to your share.
+		</p>
+		<p>
+			In practice, hints are unlimited and you can pick a region to work on. They're the Census
+			Bureau's regions, so Delaware and Maryland are in the South.
+		</p>
+		<p>
+			Finish the daily to unlock the twist, a harder puzzle where one state is closed or you have to
+			make a stop. It has its own stats, and you can switch to it in settings.
+		</p>
 		<p class="text-sm opacity-70">
 			States are neighbors when they share a border line. Corners don't count (the four corners only
 			touch at a point).

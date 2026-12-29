@@ -31,6 +31,11 @@
 		if (game.dialog) loadModals();
 	});
 
+	// Function to open a dialog from the header. in the twist, the stats button shows the twist's stats
+	function openDialog(dialog: DialogName) {
+		game.dialog = dialog === 'stats' && game.mode === 'twist' ? 'twist-stats' : dialog;
+	}
+
 	// what search results and shared links show
 	const title = 'journy: the daily US states geography game';
 	const description =
@@ -93,7 +98,7 @@
 						class="btn-icon hover:preset-tonal"
 						aria-label={button.label}
 						title={button.label}
-						onclick={() => (game.dialog = button.dialog)}
+						onclick={() => openDialog(button.dialog)}
 					>
 						<button.icon class="size-5" />
 					</button>

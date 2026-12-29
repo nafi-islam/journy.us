@@ -52,7 +52,7 @@ export function createRandom(seed: number): () => number {
 }
 
 // Function to shuffle a copy of a list with a seeded random generator (fisher-yates)
-function seededShuffle<T>(items: T[], random: () => number): T[] {
+export function seededShuffle<T>(items: T[], random: () => number): T[] {
 	const copy = [...items];
 	for (let i = copy.length - 1; i > 0; i--) {
 		const j = Math.floor(random() * (i + 1));
@@ -88,12 +88,19 @@ function shuffledCycle(cycle: number): [string, string][] {
 	return seededShuffle(getDailyPool(), createRandom(hashString(`${DAILY_SALT}:cycle:${cycle}`)));
 }
 
+// each cycle's order is only worked out once (the state facts look at many days at a time)
+const orderCache = new Map<number, [string, string][]>();
+
 // Function to get the final order of the pool for one cycle
 // every pair is used once per cycle. the first REPEAT_WINDOW days of a cycle are swapped with
 // later days if they appeared in the last REPEAT_WINDOW days of the previous cycle. swaps only
 // use the middle of the list, so a cycle's tail never changes (no chain back to cycle 0)
 function cycleOrder(cycle: number): [string, string][] {
+	const cached = orderCache.get(cycle);
+	if (cached) return cached;
+
 	const order = shuffledCycle(cycle);
+	orderCache.set(cycle, order); // the swaps below change this same list
 	if (cycle === 0) return order;
 
 	const previous = shuffledCycle(cycle - 1);

@@ -3,10 +3,6 @@
 	// the only text search engines get (the help dialog isn't part of the prerendered page)
 	const questions = [
 		{
-			question: 'Is journy free?',
-			answer: 'Yes. It runs in your browser with no account and no download.'
-		},
-		{
 			question: 'When is there a new puzzle?',
 			answer:
 				'Every day at midnight, your time. Everyone gets the same daily challenge, so you can compare results with friends.'
@@ -14,7 +10,7 @@
 		{
 			question: 'Can I play more than once a day?',
 			answer:
-				'Yes. Practice mode has unlimited puzzles and shows the whole map, which makes it a good way to learn the US states.'
+				'Yes. Finish the daily to unlock the twist, a harder second puzzle. Practice mode has unlimited puzzles, on the whole map or one region, which makes it a good way to learn the US states.'
 		},
 		{
 			question: 'Which states count as neighbors?',

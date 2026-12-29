@@ -1,6 +1,8 @@
 // shared helpers for the journy browser tests
 
 import { expect, type Page } from '@playwright/test';
+import { getGeneratedPuzzle } from '../../src/lib/engine/daily';
+import { addDays } from '../../src/lib/engine/dates';
 
 // the daily on 2027-01-23 (challenge #657): utah -> tennessee, optimal 3, budget 6
 // best path: utah -> wyoming -> nebraska -> missouri -> tennessee
@@ -72,9 +74,19 @@ export async function openHeaderModal(page: Page, which: 'stats' | 'settings' | 
 export async function closeModal(page: Page) {
 	// a result dialog opens ~500ms after the last guess, so first wait for a dialog to be open
 	await expect(openDialog(page)).toHaveCount(1);
-	await page.keyboard.press('Escape');
-	await expect(openBackdrop(page)).toHaveCount(0);
+	// skeleton ignores escape for the first few ms after a dialog opens, so press again if needed
+	await expect(async () => {
+		if (await openBackdrop(page).count()) await page.keyboard.press('Escape');
+		await expect(openBackdrop(page)).toHaveCount(0, { timeout: 1_000 });
+	}).toPass();
 	await expect(openDialog(page)).toHaveCount(0);
+}
+
+// Function to go from the postcard to the all-time stats
+export async function openStatsFromPostcard(page: Page) {
+	await openDialog(page).getByRole('button', { name: 'My stats' }).click();
+	await expect(page.getByTestId('stat-Played').filter({ visible: true })).toHaveCount(1);
+	await expect(openDialog(page)).toHaveCount(1); // the postcard has finished fading out
 }
 
 // Function to read one of the stat tiles in the stats modal (played, win rate, streaks)
@@ -109,7 +121,36 @@ export async function readStorage(page: Page, key: string) {
 // (settings closes itself after a game mode change, so the new puzzle is visible)
 export async function toggleGameMode(page: Page) {
 	await openHeaderModal(page, 'settings');
-	await page.getByTestId('game-mode-switch').click();
+	const modes = page.getByTestId('game-mode-switch');
+	const practicing = await modes.getByRole('radio', { name: 'practice' }).isChecked();
+	await modes.getByText(practicing ? 'daily' : 'practice', { exact: true }).click();
 	await expect(openBackdrop(page)).toHaveCount(0);
 	await expect(openDialog(page)).toHaveCount(0);
+}
+
+// Function to open the twist of the test day (a detour) or a later one, with that day's daily won
+// 2027-01-23 is detour #23, 2027-01-24 is scenic route #24
+export async function openTwist(page: Page, daysLater = 0) {
+	const { start, target, dateKey, shortestPath } = getGeneratedPuzzle(
+		addDays(TEST_DATE_KEY, daysLater)
+	);
+	const guessedStates = shortestPath.slice(1, -1);
+	await page.addInitScript(
+		([day, guessed]) => {
+			if (localStorage.getItem('journyDailyStats')) return; // don't undo progress on a reload
+			const [won, guessCount] = [true, guessed.length];
+			const progress = { guessedStates: guessed, guessCount, won, resultSeen: true };
+			const result = { won, guessCount, shortestPathLength: guessCount, isDaily: true };
+			localStorage.setItem('journyDailyStats', JSON.stringify({ [day]: progress }));
+			localStorage.setItem('journyStats', JSON.stringify({ [day]: result }));
+		},
+		[dateKey, guessedStates] as const
+	);
+	await setClock(page, new Date(TEST_DAY.getTime() + daysLater * 24 * 60 * 60 * 1000));
+	await page.goto('/');
+	await expect(page.getByText('to go from')).toHaveText(`to go from ${start} to ${target}`);
+	await openHeaderModal(page, 'settings');
+	await page.getByTestId('game-mode-switch').getByText('twist').click();
+	await expect(openDialog(page)).toHaveCount(0);
+	await expect(page.getByTestId('twist-state')).toBeVisible();
 }
