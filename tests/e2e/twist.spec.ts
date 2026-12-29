@@ -41,7 +41,7 @@ test('f5-r1: the twist is locked until the daily is finished', async ({ page }) 
 	await guess(page, 'Nebraska');
 	await guess(page, 'Missouri');
 	await expect(openDialog(page)).toContainText('Challenge #657');
-	await openDialog(page).getByRole('button', { name: "Today's twist" }).click();
+	await openDialog(page).getByRole('button', { name: "Today's Twist" }).click();
 	await expect(page.getByText('your detour today is...')).toBeVisible();
 	await expect(page.getByText('to go from')).toContainText('New York');
 	await expect(page.getByText('to go from')).toHaveText(
@@ -90,7 +90,7 @@ test('f5-r4, r5: a perfect detour, its share text and its own stats', async ({ p
 		.poll(() => readCopied(page))
 		.toBe('journy detour #23 4/7\n🟩🟩🟩🟩\nhttps://www.journy.us/');
 
-	await openDialog(page).getByRole('button', { name: 'Twist stats' }).click();
+	await openDialog(page).getByRole('button', { name: 'Twist Stats' }).click();
 	const played = page.getByTestId('stat-Played').filter({ visible: true });
 	await expect(played).toHaveCount(1);
 	await expect(played).toContainText('1');

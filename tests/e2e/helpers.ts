@@ -84,7 +84,7 @@ export async function closeModal(page: Page) {
 
 // Function to go from the postcard to the all-time stats
 export async function openStatsFromPostcard(page: Page) {
-	await openDialog(page).getByRole('button', { name: 'My stats' }).click();
+	await openDialog(page).getByRole('button', { name: 'My Stats' }).click();
 	await expect(page.getByTestId('stat-Played').filter({ visible: true })).toHaveCount(1);
 	await expect(openDialog(page)).toHaveCount(1); // the postcard has finished fading out
 }

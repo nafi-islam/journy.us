@@ -46,7 +46,7 @@
 		<div class="flex flex-wrap items-center justify-center gap-3">
 			<ShareButton today={twist.dateKey} {result} {twist} />
 			<button type="button" class="btn preset-tonal" onclick={() => (game.dialog = 'twist-stats')}>
-				Twist stats
+				Twist Stats
 			</button>
 		</div>
 	{/if}

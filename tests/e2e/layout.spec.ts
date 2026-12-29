@@ -111,7 +111,7 @@ for (const width of [320, 375]) {
 			await guess(page, 'Nebraska');
 			await expect(page.getByTestId('fact').filter({ visible: true })).toHaveCount(1);
 			expect(await findOverflow(openDialog(page)), 'postcard').toEqual([]);
-			await openDialog(page).getByRole('button', { name: 'Twist stats' }).click();
+			await openDialog(page).getByRole('button', { name: 'Twist Stats' }).click();
 			await expect(openDialog(page).getByText('100%')).toBeVisible();
 			expect(await findOverflow(openDialog(page)), 'stats').toEqual([]);
 		});
