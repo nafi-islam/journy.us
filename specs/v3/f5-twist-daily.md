@@ -62,6 +62,7 @@ challenge while the main daily stays the same for everyone.
 
 - [x] new keys `journyTwistStats` and `journyTwistProgress`, same shapes as the daily's
 - [x] share text: `journy detour #12 4/7` or `journy scenic #13 5/7`, then the emoji row and the link
+- [x] a finished twist can be shared from its postcard and from its stats, like the daily
 
 ### p1
 

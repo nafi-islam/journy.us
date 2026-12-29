@@ -219,3 +219,26 @@ test('f5: without a finished daily nothing about the twist is saved', async ({ p
 	expect(await readStorage(page, 'journyTwistStats')).toBeNull();
 	expect(await readStorage(page, 'journyTwistProgress')).toBeNull();
 });
+
+test('f5-r5: a finished twist can be shared again from its stats', async ({ page }) => {
+	await captureClipboard(page);
+	await openTwist(page);
+
+	// nothing to share before it's finished
+	await openHeaderModal(page, 'stats');
+	await expect(openDialog(page)).toContainText('Twist stats');
+	await expect(openDialog(page).getByRole('button', { name: 'Share' })).toHaveCount(0);
+	await expect(openDialog(page).getByRole('button', { name: 'Postcard' })).toHaveCount(0);
+	await closeModal(page);
+
+	for (const state of DETOUR) await guess(page, state);
+	await closeModal(page);
+
+	// after the postcard is closed, the stats button still leads to the result
+	await openHeaderModal(page, 'stats');
+	await openDialog(page).getByRole('button', { name: 'Share' }).click();
+	await expect.poll(() => readCopied(page)).toContain('journy detour #23 4/7');
+	await openDialog(page).getByRole('button', { name: 'Postcard' }).click();
+	await expect(openDialog(page)).toHaveCount(1);
+	await expect(openDialog(page)).toContainText('Detour #23');
+});
