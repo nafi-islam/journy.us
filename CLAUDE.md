@@ -256,6 +256,7 @@ https://www.journy.us/
 ```
 
 the twist says which one it is: `journy detour #12 4/7` or `journy scenic #13 5/7`.
+a loss shows an X instead of the guess count (`journy #553 X/6`).
 with a hint, the first line ends with a 💡 (`journy #553 3/6 💡`).
 
 ### the hint (`engine/hints.ts`)
