@@ -53,7 +53,7 @@ test('losing the daily records a loss and shares every guess', async ({ page }) 
 
 	await expect(openDialog(page).getByText('wish you were here')).toBeVisible();
 	await openDialog(page).getByRole('button', { name: 'Share' }).click();
-	await expect.poll(() => readCopied(page)).toMatch(/^journy #657 6\/6\n(🟩|🟧|🟥){6}\nhttps/u);
+	await expect.poll(() => readCopied(page)).toMatch(/^journy #657 X\/6\n(🟩|🟧|🟥){6}\nhttps/u);
 
 	await openStatsFromPostcard(page);
 	await expect(statTile(page, 'Win Rate')).toHaveText('0%');
@@ -70,6 +70,16 @@ test('a longer route still wins, and the share shows the extra guess', async ({ 
 	await expect
 		.poll(() => readCopied(page))
 		.toBe('journy #657 4/6\n🟥🟩🟩🟩\nhttps://www.journy.us/');
+});
+
+test('a win on the last guess shares the number, not an X', async ({ page }) => {
+	await captureClipboard(page);
+	await openDaily(page);
+	for (const state of ['Maine', 'Florida', 'Oregon', ...OPTIMAL_GUESSES]) await guess(page, state);
+
+	await expect(openDialog(page).getByText('greetings from')).toBeVisible();
+	await openDialog(page).getByRole('button', { name: 'Share' }).click();
+	await expect.poll(() => readCopied(page)).toMatch(/^journy #657 6\/6\n/);
 });
 
 test('share says so when the browser refuses to copy', async ({ page }) => {

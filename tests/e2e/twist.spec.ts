@@ -111,12 +111,15 @@ test('f5-r4, r5: a perfect detour, its share text and its own stats', async ({ p
 });
 
 test('f5-r4: a detour can be lost, and shows the best route', async ({ page }) => {
+	await captureClipboard(page);
 	await openTwist(page);
 	for (const state of ['Maine', 'Oregon', 'Florida', 'Texas', 'Utah', 'Idaho', 'Iowa']) {
 		await guess(page, state);
 	}
 	await expect(openDialog(page)).toContainText("you didn't make it from New York");
 	await expect(openDialog(page)).toContainText('the best route takes 4 states');
+	await openDialog(page).getByRole('button', { name: 'Share' }).click();
+	await expect.poll(() => readCopied(page)).toContain('journy detour #23 X/7');
 	await closeModal(page);
 	await expect(page.getByTestId('route-key')).toHaveText(/best route: 4\s+states/);
 	expect((await readStorage(page, 'journyTwistStats'))[TEST_DATE_KEY].won).toBe(false);

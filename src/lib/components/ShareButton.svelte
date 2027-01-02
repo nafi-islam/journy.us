@@ -34,6 +34,7 @@
 
 		const message = buildShareText({
 			challengeNumber: twist?.number ?? getChallengeNumber(today),
+			won: result.won,
 			guessCount: result.guessCount,
 			maxGuesses: result.shortestPathLength + EXTRA_GUESSES,
 			scores: guessesToShare.map((guess) => getGuessScore(guess, allPaths, graph)),
